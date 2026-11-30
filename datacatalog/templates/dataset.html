@@ -64,6 +64,9 @@
 
 {% block meta %}
 {{ super() }}
+{% if is_deprecated %}
+<meta name="robots" content="noindex">
+{% endif %}
 <meta property="og:title" content="Dataset: {{ dataset.title }}">
 <meta property="og:description" content="{{ dataset.description | default('View dataset details on ' ~ config.get('TITLE')) }}">
 {% endblock %}
@@ -184,7 +187,7 @@
             </button>
 
             {% if config.get('ALLOW_ENTITY_EXPORT', False) %}
-              {{ macros.btn_secondary(url_for('export_dats_entity', entity_name='dataset', entity_id=dataset.id), "Export record metadata", icon="download", title="Download the metadata as DATS JSON") }}
+              {{ macros.export_metadata('dataset', dataset.id, export_models) }}
             {% endif %}
           </div>
         </section>

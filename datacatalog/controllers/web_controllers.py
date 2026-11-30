@@ -23,6 +23,7 @@ HTML endpoints:
     - search
     - entity_details
     - about
+    - dcat_catalog
     - request_access
 """
 
@@ -39,7 +40,7 @@ from flask import (
     Response,
     Request,
     send_from_directory,
-    jsonify,
+    make_response,
     abort,
 )
 from flask_login import current_user, login_required
@@ -56,7 +57,13 @@ from ..exceptions import (
     DataCatalogException,
 )
 from ..authentication.identity_claims import extract_identity_claims
-from ..exporter.dats_exporter import DATSExporter
+from ..exporter.dcat_ap_lu_catalog import (
+    CATALOG_EXPORTERS,
+    catalog_model,
+    read_catalog_content,
+)
+from ..exporter.dcat_ap_lu_exporter import RDFLIB_FORMATS
+from ..exporter.export_models import EXPORT_MODELS, export_models_for
 from ..pagination import Pagination
 from solrorm import (
     Facet,
@@ -453,6 +460,7 @@ def entity_details(entity_name: str, entity_id: str) -> Response:
         "has_access": False,
         "attachments_exist": False,
         "show_deprecated": request.args.get("show_deprecated", "false") == "true",
+        "export_models": export_models_for(app, entity_name, entity),
     }
 
     if hasattr(entity, "contacts"):
@@ -618,32 +626,132 @@ def help() -> Response:
     return render_template("help.html")
 
 
-@app.route("/e/<entity_name>/<entity_id>/export_dats_entity", methods=["GET"])
-@app.cache.cached()
-def export_dats_entity(entity_name: str, entity_id: str) -> Response:
+@app.route("/e/<entity_name>/<entity_id>/export", methods=["GET"])
+@app.cache.cached(query_string=True)
+def export_entity(entity_name: str, entity_id: str) -> Response:
+    """
+    Download the metadata of an entity in one of the export models
+    (query parameter model, DATS by default) and one of its serialization
+    formats (query parameter format, the model's default one if not given)
+    @param entity_name: name of the entity class
+    @param entity_id: id of the entity
+    @return: the metadata file, 400 for a model or a format that cannot be used
+    """
+    entity = get_entity(entity_name, entity_id)
+    model_name = request.args.get("model", "dats")
+    available_models = {
+        model.name: model for model in export_models_for(app, entity_name, entity)
+    }
+    model = available_models.get(model_name)
+    if model is None:
+        abort(400, description=f"Export model {model_name} is not available here")
+    format_name = request.args.get("format")
+    serialization_format = (
+        model.get_format(format_name) if format_name else model.default_format
+    )
+    if serialization_format is None:
+        abort(
+            400, description=f"Format {format_name} is not available for {model.label}"
+        )
     try:
-        dats_exporter = DATSExporter()
-        entity = get_entity(entity_name, entity_id)
-        dats_output = dats_exporter.export_dats_entity(entity)
-        title = re.sub("[^A-Za-z0-9]+", "_", entity.title)
-        filename = title + "_" + entity_name + ".json"
-        response = jsonify(dats_output)
-        response.headers["Content-Disposition"] = f"attachment;filename={filename}"
-        return response
+        content = model.render(entity, serialization_format.name)
     except Exception as e:
         logger.error(
-            "error during dats export of entity %s (%s)",
+            "error during %s export of entity %s (%s)",
+            model.name,
             entity_id,
             entity_name,
             exc_info=e,
         )
         flash(
-            "The export of metadata as DATS is currently not available. Please try again later.",
+            f"The export of metadata as {model.label} is currently not available. "
+            "Please try again later.",
             category="error",
         )
         return redirect(
             url_for("entity_details", entity_name=entity_name, entity_id=entity_id)
         )
+    filename = (
+        re.sub("[^A-Za-z0-9_.-]+", "_", entity.id)
+        + f".{model.name}.{serialization_format.extension}"
+    )
+    response = make_response(content)
+    response.mimetype = serialization_format.mimetype
+    response.headers["Content-Disposition"] = f"attachment; filename={filename}"
+    return response
+
+
+@app.route("/e/<entity_name>/<entity_id>/export_dats_entity", methods=["GET"])
+def export_dats_entity(entity_name: str, entity_id: str) -> Response:
+    """
+    Former address of the DATS export, kept for the links already shared
+    """
+    return redirect(
+        url_for(
+            "export_entity",
+            entity_name=entity_name,
+            entity_id=entity_id,
+            model="dats",
+            format="json",
+        ),
+        code=301,
+    )
+
+
+@app.route("/dcat", methods=["GET"])
+def dcat_catalog() -> Response:
+    """
+    The whole catalogue in DCAT-AP-LU, or plain DCAT-AP when only that profile
+    is configured, for the harvesters of open data portals.
+    The format is the query parameter format (turtle, jsonld or rdfxml) when
+    given, else the one the Accept header prefers, Turtle by default.
+    Answers 304 when no record changed since If-Modified-Since.
+    @return: the catalogue document, 404 when no catalogue is configured, 400
+    for an unknown format
+    """
+    model_name = catalog_model(app)
+    if model_name is None:
+        abort(404)
+    formats = EXPORT_MODELS[model_name].formats
+    format_name = request.args.get("format")
+    if format_name:
+        serialization_format = next((f for f in formats if f.name == format_name), None)
+        if serialization_format is None:
+            abort(400, description=f"Format {format_name} is not available")
+    else:
+        mimetype = request.accept_mimetypes.best_match(
+            [f.mimetype for f in formats], default=formats[0].mimetype
+        )
+        serialization_format = next(f for f in formats if f.mimetype == mimetype)
+
+    content = read_catalog_content()
+    if content.last_modified is not None:
+        last_modified = content.last_modified.replace(microsecond=0)
+        since = request.if_modified_since
+        if since is not None and last_modified <= since:
+            response = make_response("", 304)
+            response.last_modified = last_modified
+            response.vary.add("Accept")
+            return response
+    else:
+        last_modified = None
+
+    catalog_url = url_for("dcat_catalog", _external=True)
+    exporter = CATALOG_EXPORTERS[model_name]()
+    homepage_url = exporter.record_exporter.setting("CATALOG_HOMEPAGE") or url_for(
+        "home", _external=True
+    )
+    graph = exporter.build_catalog(content, catalog_url, homepage_url)
+    response = make_response(
+        graph.serialize(
+            format=RDFLIB_FORMATS[serialization_format.name], auto_compact=True
+        )
+    )
+    response.mimetype = serialization_format.mimetype
+    response.vary.add("Accept")
+    if last_modified is not None:
+        response.last_modified = last_modified
+    return response
 
 
 @app.route("/request_access/<entity_name>/<entity_id>", methods=["GET", "POST"])
