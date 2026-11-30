@@ -443,6 +443,25 @@ from . import controllers  # noqa: E402
 
 # Import to register filter
 from .storage_handler import all_handlers  # noqa: E402
+from .exporter.export_models import warn_about_incomplete_export_settings  # noqa: E402
+from .exporter.dcat_ap_lu_catalog import (  # noqa: E402
+    catalog_profile_name,
+    warn_about_incomplete_catalog_settings,
+)
+
+warn_about_incomplete_export_settings(app)
+warn_about_incomplete_catalog_settings(app)
+
+
+@app.context_processor
+def inject_dcat_catalog():
+    """
+    Used to advertise the DCAT catalogue in the pages' head and on the about page,
+    with the name of the profile it follows
+    """
+    profile = catalog_profile_name(app)
+    return dict(dcat_catalog_enabled=profile is not None, dcat_catalog_profile=profile)
+
 
 __all__ = [controllers, assets, app, all_handlers, celery_app]
 

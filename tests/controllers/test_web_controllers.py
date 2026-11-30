@@ -547,6 +547,17 @@ class TestWebControllers(BaseTest):
         self.assertIn("Acronym: LSN", distinct_text)
         self.assertNotIn("Acronym:", identical_text)
 
+    def test_entity_details_deprecated_dataset_not_indexed(self):
+        dataset = Dataset("Deprecated Test Dataset")
+        dataset.deprecated = "Deprecated"
+        dataset.save(commit=True)
+        response = self.client.get(f"/e/dataset/{dataset.id}")
+        self.assertIn('<meta name="robots" content="noindex">', response.text)
+        dataset.deprecated = "Active"
+        dataset.save(commit=True)
+        response = self.client.get(f"/e/dataset/{dataset.id}")
+        self.assertNotIn('name="robots"', response.text)
+
     def test_get_entity(self):
         datasets = list(Dataset.query.all())
         if len(datasets) > 0:
@@ -564,14 +575,16 @@ class TestWebControllers(BaseTest):
             self.assertIn("Data Catalogue - Help", help_page.data.decode("utf-8"))
 
     def test_export_dats_entity(self):
-        datasets = list(Dataset.query.all())
-        if len(datasets) > 0:
-            with self.client as client:
-                export_response = client.get(
-                    f"/export_dats_entity/dataset/{datasets[0].id}"
-                )
-                data = export_response.data.decode("utf-8")
-                self.assertIn(datasets[0].id, data)
+        projects = list(Project.query.all())
+        self.assertTrue(projects)
+        with self.client as client:
+            export_response = client.get(
+                f"/e/project/{projects[0].id}/export_dats_entity",
+                follow_redirects=True,
+            )
+            self.assert200(export_response)
+            data = export_response.data.decode("utf-8")
+            self.assertIn(projects[0].id, data)
 
     def test_request_access_require_login(self):
         app.config["ACCESS_HANDLERS"] = {"dataset": "Rems"}

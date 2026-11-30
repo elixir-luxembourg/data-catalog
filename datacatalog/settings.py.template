@@ -219,6 +219,36 @@ class Config(object):
         "true",
         "1",
     )
+    # Metadata models offered by the "Export record metadata" dialog, and the
+    # settings of the DCAT-AP-LU model (open access datasets only).
+    # They are usually set by the plugin: a value set here overrides the plugin's.
+    # DCAT-AP-LU is only offered when the publisher and the contact point email are set.
+    # EXPORT_MODELS = ["dats", "dcat-ap-lu"]
+    # EXPORT_DCAT_AP_LU_PUBLISHER_URI = "https://ror.org/..."
+    # EXPORT_DCAT_AP_LU_PUBLISHER_NAME = "Publishing organisation"
+    # EXPORT_DCAT_AP_LU_CONTACT_POINT_EMAIL = "data-catalog@example.org"
+    # EXPORT_DCAT_AP_LU_CONTACT_POINT_NAME = "Data catalogue team"
+    # code of the EU language authority table, for datasets and distributions
+    # EXPORT_DCAT_AP_LU_LANGUAGE = "ENG"
+    # codes of the EU data theme vocabulary, for every dataset
+    # EXPORT_DCAT_AP_LU_THEMES = ["HEAL"]
+    # licence of the open distributions, from the EU licence vocabulary
+    # EXPORT_DCAT_AP_LU_LICENSE = "http://publications.europa.eu/resource/authority/licence/CC_BY_4_0"
+    # "dcat-ap" offers the same record as plain DCAT-AP, with no mention of
+    # Luxembourg, for instances elsewhere in Europe. Its settings are the ones
+    # above without "LU_": EXPORT_DCAT_AP_PUBLISHER_URI, EXPORT_DCAT_AP_PUBLISHER_NAME,
+    # EXPORT_DCAT_AP_CONTACT_POINT_EMAIL (required), EXPORT_DCAT_AP_CONTACT_POINT_NAME,
+    # EXPORT_DCAT_AP_LANGUAGE, EXPORT_DCAT_AP_THEMES, EXPORT_DCAT_AP_LICENSE.
+    # EXPORT_MODELS = ["dats", "dcat-ap"]
+    # The /dcat catalogue of the open access datasets, for the harvesters of open
+    # data portals, is published when DCAT-AP-LU is offered and both are set.
+    # With only "dcat-ap" offered, it is published in plain DCAT-AP from the same
+    # settings without "LU_": EXPORT_DCAT_AP_CATALOG_TITLE, EXPORT_DCAT_AP_CATALOG_DESCRIPTION,
+    # EXPORT_DCAT_AP_CATALOG_HOMEPAGE
+    # EXPORT_DCAT_AP_LU_CATALOG_TITLE = "Data catalogue"
+    # EXPORT_DCAT_AP_LU_CATALOG_DESCRIPTION = "Open access datasets of the data catalogue"
+    # home page of the catalogue, the application's home page by default
+    # EXPORT_DCAT_AP_LU_CATALOG_HOMEPAGE = "https://data-catalog.example.org/"
     # Parameters for DAISY connector
     DAISY_VERIFY_SSL = os.environ.get("DAISY_VERIFY_SSL", "False").lower() in (
         "true",

@@ -1,0 +1,1352 @@
+@prefix adms: <http://www.w3.org/ns/adms#> .
+@prefix core-res: <https://mindig_lu.gitlab.io/DCAT-AP-LU#> .
+@prefix dcat: <http://www.w3.org/ns/dcat#> .
+@prefix dcatap: <http://data.europa.eu/r5r/> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix dpv: <https://w3id.org/dpv#> .
+@prefix eli: <http://data.europa.eu/eli/ontology#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix locn: <http://www.w3.org/ns/locn#> .
+@prefix odrl: <http://www.w3.org/ns/odrl/2/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix spdx: <http://spdx.org/rdf/terms#> .
+@prefix time: <http://www.w3.org/2006/time#> .
+@prefix vann: <http://purl.org/vocab/vann/> .
+@prefix vcard: <http://www.w3.org/2006/vcard/ns#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+core-res:adms-IdentifierShape a sh:NodeShape ;
+    rdfs:label "Identifier" ;
+    rdfs:comment "This is based on the UN/CEFACT Identifier class." ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:targetClass adms:Identifier .
+
+core-res:dcat-CatalogRecordShape a sh:NodeShape ;
+    rdfs:label "Catalog record" ;
+    rdfs:comment "A description of a Catalogued Resource's entry in the Catalogue." ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:property core-res:dcat-CatalogRecord-adms-status,
+        core-res:dcat-CatalogRecord-dct-conformsTo,
+        core-res:dcat-CatalogRecord-dct-description,
+        core-res:dcat-CatalogRecord-dct-issued,
+        core-res:dcat-CatalogRecord-dct-language,
+        core-res:dcat-CatalogRecord-dct-modified,
+        core-res:dcat-CatalogRecord-dct-source,
+        core-res:dcat-CatalogRecord-dct-title,
+        core-res:dcat-CatalogRecord-foaf-primaryTopic ;
+    sh:targetClass dcat:CatalogRecord .
+
+core-res:dcat-CatalogShape a sh:NodeShape ;
+    rdfs:label "Catalog" ;
+    rdfs:comment "A catalogue or repository that hosts the Datasets or Data Services being described." ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:property core-res:dcat-Catalog-dcat-catalog,
+        core-res:dcat-Catalog-dcat-dataset,
+        core-res:dcat-Catalog-dcat-record,
+        core-res:dcat-Catalog-dcat-service,
+        core-res:dcat-Catalog-dcat-themeTaxonomy,
+        core-res:dcat-Catalog-dcatap-applicableLegislation,
+        core-res:dcat-Catalog-dct-creator,
+        core-res:dcat-Catalog-dct-description,
+        core-res:dcat-Catalog-dct-hasPart,
+        core-res:dcat-Catalog-dct-issued,
+        core-res:dcat-Catalog-dct-language,
+        core-res:dcat-Catalog-dct-license,
+        core-res:dcat-Catalog-dct-modified,
+        core-res:dcat-Catalog-dct-publisher,
+        core-res:dcat-Catalog-dct-rights,
+        core-res:dcat-Catalog-dct-spatial,
+        core-res:dcat-Catalog-dct-temporal,
+        core-res:dcat-Catalog-dct-title,
+        core-res:dcat-Catalog-foaf-homepage ;
+    sh:targetClass dcat:Catalog .
+
+core-res:dcat-DataServiceShape a sh:NodeShape ;
+    rdfs:label "Data service" ;
+    rdfs:comment "A collection of operations that provides access to one or more datasets or data processing functions." ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:property core-res:dcat-DataService-dcat-contactPoint,
+        core-res:dcat-DataService-dcat-endpointDescription,
+        core-res:dcat-DataService-dcat-endpointURL,
+        core-res:dcat-DataService-dcat-keyword,
+        core-res:dcat-DataService-dcat-landingPage,
+        core-res:dcat-DataService-dcat-servesDataset,
+        core-res:dcat-DataService-dcat-theme,
+        core-res:dcat-DataService-dcatap-applicableLegislation,
+        core-res:dcat-DataService-dct-accessRights,
+        core-res:dcat-DataService-dct-conformsTo,
+        core-res:dcat-DataService-dct-description,
+        core-res:dcat-DataService-dct-format,
+        core-res:dcat-DataService-dct-license,
+        core-res:dcat-DataService-dct-publisher,
+        core-res:dcat-DataService-dct-title,
+        core-res:dcat-DataService-foaf-documentation ;
+    sh:targetClass dcat:DataService .
+
+core-res:dcat-DatasetSeriesShape a sh:NodeShape ;
+    rdfs:label "Dataset series" ;
+    rdfs:comment "A collection of datasets that are published separately, but share some characteristics that group them." ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:property core-res:dcat-DatasetSeries-dcat-contactPoint,
+        core-res:dcat-DatasetSeries-dcatap-applicableLegislation,
+        core-res:dcat-DatasetSeries-dct-accrualPeriodicity,
+        core-res:dcat-DatasetSeries-dct-description,
+        core-res:dcat-DatasetSeries-dct-issued,
+        core-res:dcat-DatasetSeries-dct-modified,
+        core-res:dcat-DatasetSeries-dct-publisher,
+        core-res:dcat-DatasetSeries-dct-spatial,
+        core-res:dcat-DatasetSeries-dct-temporal,
+        core-res:dcat-DatasetSeries-dct-title ;
+    sh:targetClass dcat:DatasetSeries .
+
+core-res:dcat-DatasetShape a sh:NodeShape ;
+    rdfs:label "Dataset" ;
+    rdfs:comment "A conceptual entity that represents the information published." ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:property core-res:dcat-Dataset-adms-identifier,
+        core-res:dcat-Dataset-adms-sample,
+        core-res:dcat-Dataset-adms-versionNotes,
+        core-res:dcat-Dataset-dcat-contactPoint,
+        core-res:dcat-Dataset-dcat-distribution,
+        core-res:dcat-Dataset-dcat-hasVersion,
+        core-res:dcat-Dataset-dcat-inSeries,
+        core-res:dcat-Dataset-dcat-keyword,
+        core-res:dcat-Dataset-dcat-landingPage,
+        core-res:dcat-Dataset-dcat-qualifiedRelation,
+        core-res:dcat-Dataset-dcat-spatialResolutionInMeters,
+        core-res:dcat-Dataset-dcat-temporalResolution,
+        core-res:dcat-Dataset-dcat-theme,
+        core-res:dcat-Dataset-dcat-version,
+        core-res:dcat-Dataset-dcatap-applicableLegislation,
+        core-res:dcat-Dataset-dct-accessRights,
+        core-res:dcat-Dataset-dct-accrualPeriodicity,
+        core-res:dcat-Dataset-dct-conformsTo,
+        core-res:dcat-Dataset-dct-creator,
+        core-res:dcat-Dataset-dct-description,
+        core-res:dcat-Dataset-dct-identifier,
+        core-res:dcat-Dataset-dct-isReferencedBy,
+        core-res:dcat-Dataset-dct-issued,
+        core-res:dcat-Dataset-dct-language,
+        core-res:dcat-Dataset-dct-modified,
+        core-res:dcat-Dataset-dct-provenance,
+        core-res:dcat-Dataset-dct-publisher,
+        core-res:dcat-Dataset-dct-relation,
+        core-res:dcat-Dataset-dct-source,
+        core-res:dcat-Dataset-dct-spatial,
+        core-res:dcat-Dataset-dct-temporal,
+        core-res:dcat-Dataset-dct-title,
+        core-res:dcat-Dataset-dct-type,
+        core-res:dcat-Dataset-dpv-hasData,
+        core-res:dcat-Dataset-foaf-page,
+        core-res:dcat-Dataset-prov-qualifiedAttribution,
+        core-res:dcat-Dataset-prov-wasGeneratedBy ;
+    sh:targetClass dcat:Dataset .
+
+core-res:dcat-DistributionShape a sh:NodeShape ;
+    rdfs:label "Distribution" ;
+    rdfs:comment "A physical embodiment of the Dataset in a particular format." ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:property core-res:dcat-Distribution-adms-status,
+        core-res:dcat-Distribution-dcat-accessService,
+        core-res:dcat-Distribution-dcat-accessURL,
+        core-res:dcat-Distribution-dcat-byteSize,
+        core-res:dcat-Distribution-dcat-compressFormat,
+        core-res:dcat-Distribution-dcat-downloadURL,
+        core-res:dcat-Distribution-dcat-mediaType,
+        core-res:dcat-Distribution-dcat-packageFormat,
+        core-res:dcat-Distribution-dcat-spatialResolutionInMeters,
+        core-res:dcat-Distribution-dcat-temporalResolution,
+        core-res:dcat-Distribution-dcatap-applicableLegislation,
+        core-res:dcat-Distribution-dcatap-availability,
+        core-res:dcat-Distribution-dct-conformsTo,
+        core-res:dcat-Distribution-dct-description,
+        core-res:dcat-Distribution-dct-format,
+        core-res:dcat-Distribution-dct-issued,
+        core-res:dcat-Distribution-dct-language,
+        core-res:dcat-Distribution-dct-license,
+        core-res:dcat-Distribution-dct-modified,
+        core-res:dcat-Distribution-dct-rights,
+        core-res:dcat-Distribution-dct-title,
+        core-res:dcat-Distribution-foaf-page,
+        core-res:dcat-Distribution-odrl-hasPolicy,
+        core-res:dcat-Distribution-spdx-checksum ;
+    sh:targetClass dcat:Distribution .
+
+core-res:dcat-RelationshipShape a sh:NodeShape ;
+    rdfs:label "Relationship" ;
+    rdfs:comment "An association class for attaching additional information to a relationship between DCAT Resources." ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:targetClass dcat:Relationship .
+
+core-res:dcat-ResourceShape a sh:NodeShape ;
+    rdfs:label "Resource" ;
+    rdfs:comment "Resource published or curated by a single agent." ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:targetClass dcat:Resource .
+
+core-res:dct-FrequencyShape a sh:NodeShape ;
+    rdfs:label "Frequency" ;
+    rdfs:comment "A rate at which something recurs, e.g. the publication of a Dataset." ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:targetClass dcterms:Frequency .
+
+core-res:dct-LicenseDocumentShape a sh:NodeShape ;
+    rdfs:label "License document" ;
+    rdfs:comment "A legal document giving official permission to do something with a resource." ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:property core-res:dct-LicenseDocument-dct-type ;
+    sh:targetClass dcterms:LicenseDocument .
+
+core-res:dct-LinguisticSystemShape a sh:NodeShape ;
+    rdfs:label "Linguistic system" ;
+    rdfs:comment "A system of signs, symbols, sounds, gestures, or rules used in communication, e.g. a language." ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:targetClass dcterms:LinguisticSystem .
+
+core-res:dct-LocationShape a sh:NodeShape ;
+    rdfs:label "Location" ;
+    rdfs:comment "A temporal period that the Dataset covers." ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:property core-res:dct-Location-locn-geometry ;
+    sh:targetClass dcterms:Location .
+
+core-res:dct-MediaTypeOrExtentShape a sh:NodeShape ;
+    rdfs:label "Media type or extent" ;
+    rdfs:comment "A media type or dataset distribution." ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:targetClass dcterms:MediaTypeOrExtent .
+
+core-res:dct-MediaTypeShape a sh:NodeShape ;
+    rdfs:label "Media type" ;
+    rdfs:comment "A file format or physical medium." ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:targetClass dcterms:MediaType .
+
+core-res:dct-PeriodOfTimeShape a sh:NodeShape ;
+    rdfs:label "Period of time" ;
+    rdfs:comment "An interval of time that is named or defined by its start and end dates." ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:property core-res:dct-PeriodOfTime-dcat-endDate,
+        core-res:dct-PeriodOfTime-dcat-startDate,
+        core-res:dct-PeriodOfTime-time-hasBeginning,
+        core-res:dct-PeriodOfTime-time-hasEnd ;
+    sh:targetClass dcterms:PeriodOfTime .
+
+core-res:dct-ProvenanceStatementShape a sh:NodeShape ;
+    rdfs:label "Provenance statement" ;
+    rdfs:comment "A statement of any changes in ownership and custody of a resource since its creation that are significant for its authenticity, integrity, and interpretation." ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:targetClass dcterms:ProvenanceStatement .
+
+core-res:dct-RightsStatementShape a sh:NodeShape ;
+    rdfs:label "Rights statement" ;
+    rdfs:comment "A statement about the intellectual property rights (IPR) held in or over a resource, a legal document giving official permission to do something with a resource, or a statement about access rights." ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:targetClass dcterms:RightsStatement .
+
+core-res:dct-StandardShape a sh:NodeShape ;
+    rdfs:label "Standard" ;
+    rdfs:comment "A standard or other specification to which a Dataset or Distribution conforms." ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:targetClass dcterms:Standard .
+
+core-res:dpv-DataShape a sh:NodeShape ;
+    rdfs:label "Data" ;
+    rdfs:comment "A broad concept representing 'data' or 'information'." ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:targetClass dpv:Data .
+
+core-res:eli-LegalResourceShape a sh:NodeShape ;
+    rdfs:label "Legal resource" ;
+    rdfs:comment "This class represents the legislation, policy or policies that lie behind the Rules that govern the service." ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:targetClass eli:LegalResource .
+
+core-res:foaf-AgentShape a sh:NodeShape ;
+    rdfs:label "Agent" ;
+    rdfs:comment "Any entity carrying out actions with respect to the entities Catalogue and the Catalogued Resources." ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:property core-res:foaf-Agent-dct-type,
+        core-res:foaf-Agent-foaf-name ;
+    sh:targetClass foaf:Agent .
+
+core-res:foaf-DocumentShape a sh:NodeShape ;
+    rdfs:label "Document" ;
+    rdfs:comment "A textual resource intended for human consumption that contains information, e.g. a web page about a Dataset." ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:targetClass foaf:Document .
+
+core-res:locn-GeometryShape a sh:NodeShape ;
+    rdfs:label "Geometry" ;
+    rdfs:comment "The Geometry class provides the means to identify a Location as a point, line, polygon, etc. expressed using coordinates in some coordinate reference System." ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:targetClass locn:Geometry .
+
+core-res:odrl-PolicyShape a sh:NodeShape ;
+    rdfs:label "Policy" ;
+    rdfs:comment "A non-empty group of Permissions and/or Prohibitions." ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:targetClass odrl:Policy .
+
+core-res:prov-ActivityShape a sh:NodeShape ;
+    rdfs:label "Activity" ;
+    rdfs:comment "An activity is something that occurs over a period of time and acts upon or with entities; it may include consuming, processing, transforming, modifying, relocating, using, or generating entities." ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:targetClass prov:Activity .
+
+core-res:prov-AttributionShape a sh:NodeShape ;
+    rdfs:label "Attribution" ;
+    rdfs:comment "Attribution is the ascribing of an entity to an agent." ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:targetClass prov:Attribution .
+
+core-res:skos-ConceptShape a sh:NodeShape ;
+    rdfs:label "Concept" ;
+    rdfs:comment "An idea or notion; a unit of thought." ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:property core-res:skos-Concept-skos-prefLabel ;
+    sh:targetClass skos:Concept .
+
+core-res:spdx-ChecksumShape a sh:NodeShape ;
+    rdfs:label "Checksum" ;
+    rdfs:comment "A Checksum is value that allows the contents of a file to be authenticated. Even small changes to the content of the file will change its checksum. This class allows the results of a variety of checksum and cryptographic message digest algorithms to be represented." ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:targetClass spdx:Checksum .
+
+core-res:vcard-KindShape a sh:NodeShape ;
+    rdfs:label "Kind" ;
+    rdfs:comment "A description following the vCard specification, e.g. to provide telephone number and e-mail address for a contact point." ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:targetClass vcard:Kind .
+
+core-res:dcat-Catalog-dcat-catalog a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:class dcat:Catalog ;
+    sh:description "A catalogue whose contents are of interest in the context of this catalogue." ;
+    sh:name "Catalog" ;
+    sh:path dcat:catalog ;
+    sh:sparql [ sh:select "SELECT ?this ?that WHERE { ?this <http://www.w3.org/ns/dcat#catalog> ?that . ?that <http://www.w3.org/ns/dcat#catalog> ?this .}" ] .
+
+core-res:dcat-Catalog-dcat-dataset a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:class dcat:Dataset ;
+    sh:description "A Dataset that is part of the Catalogue." ;
+    sh:name "Dataset" ;
+    sh:path dcat:dataset ;
+    sh:sparql [ sh:select "SELECT ?this ?that WHERE { ?this <http://www.w3.org/ns/dcat#dataset> ?that . ?that <http://www.w3.org/ns/dcat#dataset> ?this .}" ] .
+
+core-res:dcat-Catalog-dcat-record a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:class dcat:CatalogRecord ;
+    sh:description "A Catalogue Record that is part of the Catalogue." ;
+    sh:name "Record" ;
+    sh:path dcat:record ;
+    sh:sparql [ sh:select "SELECT ?this ?that WHERE { ?this <http://www.w3.org/ns/dcat#record> ?that . ?that <http://www.w3.org/ns/dcat#record> ?this .}" ] .
+
+core-res:dcat-Catalog-dcat-service a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:class dcat:DataService ;
+    sh:description "A site or end-point (Data Service) that is listed in the Catalogue." ;
+    sh:name "Service" ;
+    sh:path dcat:service ;
+    sh:sparql [ sh:select "SELECT ?this ?that WHERE { ?this <http://www.w3.org/ns/dcat#service> ?that . ?that <http://www.w3.org/ns/dcat#service> ?this .}" ] .
+
+core-res:dcat-Catalog-dcat-themeTaxonomy a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:class skos:Concept ;
+    sh:description "A knowledge organization system used to classify the Resources that are in the Catalogue." ;
+    sh:name "Theme taxonomy" ;
+    sh:path dcat:themeTaxonomy ;
+    sh:sparql [ sh:select "SELECT ?this ?that WHERE { ?this <http://www.w3.org/ns/dcat#themeTaxonomy> ?that . ?that <http://www.w3.org/ns/dcat#themeTaxonomy> ?this .}" ] .
+
+core-res:dcat-Catalog-dcatap-applicableLegislation a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:class eli:LegalResource ;
+    sh:description "The legislation that mandates the creation or management of the Catalogue." ;
+    sh:name "Applicable legislation" ;
+    sh:path dcatap:applicableLegislation ;
+    sh:sparql [ sh:select "SELECT ?this ?that WHERE { ?this <http://data.europa.eu/r5r/applicableLegislation> ?that . ?that <http://data.europa.eu/r5r/applicableLegislation> ?this .}" ] .
+
+core-res:dcat-Catalog-dct-creator a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:class foaf:Agent ;
+    sh:description "An entity responsible for the creation of the catalogue." ;
+    sh:maxCount 1 ;
+    sh:name "Creator" ;
+    sh:path dcterms:creator ;
+    sh:sparql [ sh:select "SELECT ?this ?that WHERE { ?this <http://purl.org/dc/terms/creator> ?that . ?that <http://purl.org/dc/terms/creator> ?this .}" ] .
+
+core-res:dcat-Catalog-dct-description a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:datatype rdfs:Literal ;
+    sh:description "A free-text account of the Catalogue." ;
+    sh:minCount 1 ;
+    sh:name "Description" ;
+    sh:path dcterms:description .
+
+core-res:dcat-Catalog-dct-hasPart a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:class dcat:Catalog ;
+    sh:description "A related Catalogue that is part of the described Catalogue." ;
+    sh:name "Has part" ;
+    sh:path dcterms:hasPart ;
+    sh:sparql [ sh:select "SELECT ?this ?that WHERE { ?this <http://purl.org/dc/terms/hasPart> ?that . ?that <http://purl.org/dc/terms/hasPart> ?this .}" ] .
+
+core-res:dcat-Catalog-dct-issued a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:description "The date of formal issuance (e.g., publication) of the Catalogue." ;
+    sh:maxCount 1 ;
+    sh:name "Issued" ;
+    sh:path dcterms:issued .
+
+core-res:dcat-Catalog-dct-language a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:class dcterms:LinguisticSystem ;
+    sh:description "A language used in the textual metadata describing titles, descriptions, etc. of the Datasets in the Catalogue." ;
+    sh:name "Language" ;
+    sh:path dcterms:language ;
+    sh:sparql [ sh:select "SELECT ?this ?that WHERE { ?this <http://purl.org/dc/terms/language> ?that . ?that <http://purl.org/dc/terms/language> ?this .}" ] .
+
+core-res:dcat-Catalog-dct-license a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:class dcterms:LicenseDocument ;
+    sh:description "A licence under which the Catalogue can be used or reused." ;
+    sh:maxCount 1 ;
+    sh:name "License" ;
+    sh:path dcterms:license ;
+    sh:sparql [ sh:select "SELECT ?this ?that WHERE { ?this <http://purl.org/dc/terms/license> ?that . ?that <http://purl.org/dc/terms/license> ?this .}" ] .
+
+core-res:dcat-Catalog-dct-modified a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:description "The most recent date on which the Catalogue was modified." ;
+    sh:maxCount 1 ;
+    sh:name "Modified" ;
+    sh:path dcterms:modified .
+
+core-res:dcat-Catalog-dct-publisher a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:class foaf:Agent ;
+    sh:description "An entity (organisation) responsible for making the Catalogue available." ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:name "Publisher" ;
+    sh:path dcterms:publisher ;
+    sh:sparql [ sh:select "SELECT ?this ?that WHERE { ?this <http://purl.org/dc/terms/publisher> ?that . ?that <http://purl.org/dc/terms/publisher> ?this .}" ] .
+
+core-res:dcat-Catalog-dct-rights a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:class dcterms:RightsStatement ;
+    sh:description "A statement that specifies rights associated with the Catalogue." ;
+    sh:name "Rights" ;
+    sh:path dcterms:rights ;
+    sh:sparql [ sh:select "SELECT ?this ?that WHERE { ?this <http://purl.org/dc/terms/rights> ?that . ?that <http://purl.org/dc/terms/rights> ?this .}" ] .
+
+core-res:dcat-Catalog-dct-spatial a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:class dcterms:Location ;
+    sh:description "A geographical area covered by the Catalogue." ;
+    sh:name "Spatial" ;
+    sh:path dcterms:spatial ;
+    sh:sparql [ sh:select "SELECT ?this ?that WHERE { ?this <http://purl.org/dc/terms/spatial> ?that . ?that <http://purl.org/dc/terms/spatial> ?this .}" ] .
+
+core-res:dcat-Catalog-dct-temporal a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:class dcterms:PeriodOfTime ;
+    sh:description "A temporal period that the Catalogue covers." ;
+    sh:name "Temporal" ;
+    sh:path dcterms:temporal ;
+    sh:sparql [ sh:select "SELECT ?this ?that WHERE { ?this <http://purl.org/dc/terms/temporal> ?that . ?that <http://purl.org/dc/terms/temporal> ?this .}" ] .
+
+core-res:dcat-Catalog-dct-title a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:datatype rdfs:Literal ;
+    sh:description "A name given to the Catalogue." ;
+    sh:minCount 1 ;
+    sh:name "Title" ;
+    sh:path dcterms:title .
+
+core-res:dcat-Catalog-foaf-homepage a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:class foaf:Document ;
+    sh:description "A web page that acts as the main page for the Catalogue." ;
+    sh:maxCount 1 ;
+    sh:name "Homepage" ;
+    sh:path foaf:homepage ;
+    sh:sparql [ sh:select "SELECT ?this ?that WHERE { ?this <http://xmlns.com/foaf/0.1/homepage> ?that . ?that <http://xmlns.com/foaf/0.1/homepage> ?this .}" ] .
+
+core-res:dcat-CatalogRecord-adms-status a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:class skos:Concept ;
+    sh:description "The status of the catalogue record in the context of editorial flow of the dataset and data service descriptions." ;
+    sh:maxCount 1 ;
+    sh:name "Status" ;
+    sh:path adms:status ;
+    sh:sparql [ sh:select "SELECT ?this ?that WHERE { ?this <http://www.w3.org/ns/adms#status> ?that . ?that <http://www.w3.org/ns/adms#status> ?this .}" ] .
+
+core-res:dcat-CatalogRecord-dct-conformsTo a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:class dcterms:Standard ;
+    sh:description "An Application Profile that the Catalogued Resource's metadata conforms to." ;
+    sh:name "Conforms to" ;
+    sh:path dcterms:conformsTo ;
+    sh:sparql [ sh:select "SELECT ?this ?that WHERE { ?this <http://purl.org/dc/terms/conformsTo> ?that . ?that <http://purl.org/dc/terms/conformsTo> ?this .}" ] .
+
+core-res:dcat-CatalogRecord-dct-description a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:datatype rdfs:Literal ;
+    sh:description "A free-text account of the record. This property can be repeated for parallel language versions of the description." ;
+    sh:name "Description" ;
+    sh:path dcterms:description .
+
+core-res:dcat-CatalogRecord-dct-issued a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:description "The date on which the description of the Resource was included in the Catalogue." ;
+    sh:maxCount 1 ;
+    sh:name "Issued" ;
+    sh:path dcterms:issued .
+
+core-res:dcat-CatalogRecord-dct-language a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:class dcterms:LinguisticSystem ;
+    sh:description "A language used in the textual metadata describing titles, descriptions, etc. of the Catalogued Resource." ;
+    sh:name "Language" ;
+    sh:path dcterms:language ;
+    sh:sparql [ sh:select "SELECT ?this ?that WHERE { ?this <http://purl.org/dc/terms/language> ?that . ?that <http://purl.org/dc/terms/language> ?this .}" ] .
+
+core-res:dcat-CatalogRecord-dct-modified a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:description "The most recent date on which the Catalogue entry was changed or modified." ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:name "Modified" ;
+    sh:path dcterms:modified .
+
+core-res:dcat-CatalogRecord-dct-source a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:class dcat:CatalogRecord ;
+    sh:description "The original metadata that was used in creating metadata for the Dataset, Data Service or Dataset Series." ;
+    sh:maxCount 1 ;
+    sh:name "Source" ;
+    sh:path dcterms:source ;
+    sh:sparql [ sh:select "SELECT ?this ?that WHERE { ?this <http://purl.org/dc/terms/source> ?that . ?that <http://purl.org/dc/terms/source> ?this .}" ] .
+
+core-res:dcat-CatalogRecord-dct-title a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:datatype rdfs:Literal ;
+    sh:description "A name given to the Catalogue Record." ;
+    sh:name "Title" ;
+    sh:path dcterms:title .
+
+core-res:dcat-CatalogRecord-foaf-primaryTopic a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:class dcat:Resource ;
+    sh:description "A link to the Dataset, Data service or Catalog described in the record." ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:name "Primary topic" ;
+    sh:path foaf:primaryTopic ;
+    sh:sparql [ sh:select "SELECT ?this ?that WHERE { ?this <http://xmlns.com/foaf/0.1/primaryTopic> ?that . ?that <http://xmlns.com/foaf/0.1/primaryTopic> ?this .}" ] .
+
+core-res:dcat-DataService-dcat-contactPoint a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:class vcard:Kind ;
+    sh:description "Contact information that can be used for sending comments about the Data Service." ;
+    sh:name "Contact point" ;
+    sh:path dcat:contactPoint ;
+    sh:sparql [ sh:select "SELECT ?this ?that WHERE { ?this <http://www.w3.org/ns/dcat#contactPoint> ?that . ?that <http://www.w3.org/ns/dcat#contactPoint> ?this .}" ] .
+
+core-res:dcat-DataService-dcat-endpointDescription a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:datatype rdfs:Resource ;
+    sh:description "A description of the services available via the end-points, including their operations, parameters etc." ;
+    sh:name "Endpoint description" ;
+    sh:path dcat:endpointDescription .
+
+core-res:dcat-DataService-dcat-endpointURL a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:datatype rdfs:Resource ;
+    sh:description "The root location or primary endpoint of the service (an IRI)." ;
+    sh:minCount 1 ;
+    sh:name "Endpoint URL" ;
+    sh:path dcat:endpointURL .
+
+core-res:dcat-DataService-dcat-keyword a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:datatype rdfs:Literal ;
+    sh:description "A keyword or tag describing the Data Service." ;
+    sh:name "Keyword" ;
+    sh:path dcat:keyword .
+
+core-res:dcat-DataService-dcat-landingPage a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:class foaf:Document ;
+    sh:description "A web page that provides access to the Data Service and/or additional information." ;
+    sh:name "Landing page" ;
+    sh:path dcat:landingPage ;
+    sh:sparql [ sh:select "SELECT ?this ?that WHERE { ?this <http://www.w3.org/ns/dcat#landingPage> ?that . ?that <http://www.w3.org/ns/dcat#landingPage> ?this .}" ] .
+
+core-res:dcat-DataService-dcat-servesDataset a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:class dcat:Dataset ;
+    sh:description "This property refers to a collection of data that this data service can distribute." ;
+    sh:name "Serves dataset" ;
+    sh:path dcat:servesDataset ;
+    sh:sparql [ sh:select "SELECT ?this ?that WHERE { ?this <http://www.w3.org/ns/dcat#servesDataset> ?that . ?that <http://www.w3.org/ns/dcat#servesDataset> ?this .}" ] .
+
+core-res:dcat-DataService-dcat-theme a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:class skos:Concept ;
+    sh:description "A category of the Data Service." ;
+    sh:name "Theme" ;
+    sh:path dcat:theme ;
+    sh:sparql [ sh:select "SELECT ?this ?that WHERE { ?this <http://www.w3.org/ns/dcat#theme> ?that . ?that <http://www.w3.org/ns/dcat#theme> ?this .}" ] .
+
+core-res:dcat-DataService-dcatap-applicableLegislation a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:class eli:LegalResource ;
+    sh:description "The legislation that mandates the creation or management of the Data Service." ;
+    sh:name "Applicable legislation" ;
+    sh:path dcatap:applicableLegislation ;
+    sh:sparql [ sh:select "SELECT ?this ?that WHERE { ?this <http://data.europa.eu/r5r/applicableLegislation> ?that . ?that <http://data.europa.eu/r5r/applicableLegislation> ?this .}" ] .
+
+core-res:dcat-DataService-dct-accessRights a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:class dcterms:RightsStatement ;
+    sh:description "Information regarding access or restrictions based on privacy, security, or other policies." ;
+    sh:maxCount 1 ;
+    sh:name "Access rights" ;
+    sh:path dcterms:accessRights ;
+    sh:sparql [ sh:select "SELECT ?this ?that WHERE { ?this <http://purl.org/dc/terms/accessRights> ?that . ?that <http://purl.org/dc/terms/accessRights> ?this .}" ] .
+
+core-res:dcat-DataService-dct-conformsTo a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:class dcterms:Standard ;
+    sh:description "An established (technical) standard to which the Data Service conforms." ;
+    sh:name "Conforms to" ;
+    sh:path dcterms:conformsTo ;
+    sh:sparql [ sh:select "SELECT ?this ?that WHERE { ?this <http://purl.org/dc/terms/conformsTo> ?that . ?that <http://purl.org/dc/terms/conformsTo> ?this .}" ] .
+
+core-res:dcat-DataService-dct-description a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:datatype rdfs:Literal ;
+    sh:description "A free-text account of the Data Service." ;
+    sh:name "Description" ;
+    sh:path dcterms:description .
+
+core-res:dcat-DataService-dct-format a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:class dcterms:MediaTypeOrExtent ;
+    sh:description "The structure that can be returned by querying the endpointURL." ;
+    sh:name "Format" ;
+    sh:path dcterms:format ;
+    sh:sparql [ sh:select "SELECT ?this ?that WHERE { ?this <http://purl.org/dc/terms/format> ?that . ?that <http://purl.org/dc/terms/format> ?this .}" ] .
+
+core-res:dcat-DataService-dct-license a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:class dcterms:LicenseDocument ;
+    sh:description "A licence under which the Data service is made available." ;
+    sh:maxCount 1 ;
+    sh:name "License" ;
+    sh:path dcterms:license ;
+    sh:sparql [ sh:select "SELECT ?this ?that WHERE { ?this <http://purl.org/dc/terms/license> ?that . ?that <http://purl.org/dc/terms/license> ?this .}" ] .
+
+core-res:dcat-DataService-dct-publisher a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:class foaf:Agent ;
+    sh:description "An entity (organisation) responsible for making the Data Service available." ;
+    sh:maxCount 1 ;
+    sh:name "Publisher" ;
+    sh:path dcterms:publisher ;
+    sh:sparql [ sh:select "SELECT ?this ?that WHERE { ?this <http://purl.org/dc/terms/publisher> ?that . ?that <http://purl.org/dc/terms/publisher> ?this .}" ] .
+
+core-res:dcat-DataService-dct-title a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:datatype rdfs:Literal ;
+    sh:description "A name given to the Data Service." ;
+    sh:minCount 1 ;
+    sh:name "Title" ;
+    sh:path dcterms:title .
+
+core-res:dcat-DataService-foaf-documentation a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:class foaf:Document ;
+    sh:description "A page or document about this Data Service" ;
+    sh:name "Documentation" ;
+    sh:path foaf:documentation ;
+    sh:sparql [ sh:select "SELECT ?this ?that WHERE { ?this <http://xmlns.com/foaf/0.1/documentation> ?that . ?that <http://xmlns.com/foaf/0.1/documentation> ?this .}" ] .
+
+core-res:dcat-Dataset-adms-identifier a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:class adms:Identifier ;
+    sh:description "A secondary identifier of the Dataset." ;
+    sh:name "Identifier" ;
+    sh:path adms:identifier ;
+    sh:sparql [ sh:select "SELECT ?this ?that WHERE { ?this <http://www.w3.org/ns/adms#identifier> ?that . ?that <http://www.w3.org/ns/adms#identifier> ?this .}" ] .
+
+core-res:dcat-Dataset-adms-sample a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:class dcat:Distribution ;
+    sh:description "A sample distribution of the dataset." ;
+    sh:name "Sample" ;
+    sh:path adms:sample ;
+    sh:sparql [ sh:select "SELECT ?this ?that WHERE { ?this <http://www.w3.org/ns/adms#sample> ?that . ?that <http://www.w3.org/ns/adms#sample> ?this .}" ] .
+
+core-res:dcat-Dataset-adms-versionNotes a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:datatype rdfs:Literal ;
+    sh:description "A description of the differences between this version and a previous version of the Dataset." ;
+    sh:name "Version notes" ;
+    sh:path adms:versionNotes .
+
+core-res:dcat-Dataset-dcat-contactPoint a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:class vcard:Kind ;
+    sh:description "Contact information that can be used for sending comments about the Dataset." ;
+    sh:name "Contact point" ;
+    sh:path dcat:contactPoint ;
+    sh:sparql [ sh:select "SELECT ?this ?that WHERE { ?this <http://www.w3.org/ns/dcat#contactPoint> ?that . ?that <http://www.w3.org/ns/dcat#contactPoint> ?this .}" ] .
+
+core-res:dcat-Dataset-dcat-distribution a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:class dcat:Distribution ;
+    sh:description "An available Distribution for the Dataset." ;
+    sh:minCount 1 ;
+    sh:name "Distribution" ;
+    sh:path dcat:distribution ;
+    sh:sparql [ sh:select "SELECT ?this ?that WHERE { ?this <http://www.w3.org/ns/dcat#distribution> ?that . ?that <http://www.w3.org/ns/dcat#distribution> ?this .}" ] .
+
+core-res:dcat-Dataset-dcat-hasVersion a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:class dcat:Dataset ;
+    sh:description "A related Dataset that is a version, edition, or adaptation of the described Dataset." ;
+    sh:name "Has version" ;
+    sh:path dcat:hasVersion ;
+    sh:sparql [ sh:select "SELECT ?this ?that WHERE { ?this <http://www.w3.org/ns/dcat#hasVersion> ?that . ?that <http://www.w3.org/ns/dcat#hasVersion> ?this .}" ] .
+
+core-res:dcat-Dataset-dcat-inSeries a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:class dcat:DatasetSeries ;
+    sh:description "A dataset series of which the dataset is part." ;
+    sh:name "In series" ;
+    sh:path dcat:inSeries ;
+    sh:sparql [ sh:select "SELECT ?this ?that WHERE { ?this <http://www.w3.org/ns/dcat#inSeries> ?that . ?that <http://www.w3.org/ns/dcat#inSeries> ?this .}" ] .
+
+core-res:dcat-Dataset-dcat-keyword a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:datatype rdfs:Literal ;
+    sh:description "A keyword or tag describing the Dataset." ;
+    sh:name "Keyword" ;
+    sh:path dcat:keyword .
+
+core-res:dcat-Dataset-dcat-landingPage a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:class foaf:Document ;
+    sh:description "A web page that provides access to the Dataset, its Distributions and/or additional information." ;
+    sh:name "Landing page" ;
+    sh:path dcat:landingPage ;
+    sh:sparql [ sh:select "SELECT ?this ?that WHERE { ?this <http://www.w3.org/ns/dcat#landingPage> ?that . ?that <http://www.w3.org/ns/dcat#landingPage> ?this .}" ] .
+
+core-res:dcat-Dataset-dcat-qualifiedRelation a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:class dcat:Relationship ;
+    sh:description "A description of a relationship with another resource." ;
+    sh:name "Qualified relation" ;
+    sh:path dcat:qualifiedRelation ;
+    sh:sparql [ sh:select "SELECT ?this ?that WHERE { ?this <http://www.w3.org/ns/dcat#qualifiedRelation> ?that . ?that <http://www.w3.org/ns/dcat#qualifiedRelation> ?this .}" ] .
+
+core-res:dcat-Dataset-dcat-spatialResolutionInMeters a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:datatype xsd:decimal ;
+    sh:description "The minimum spatial separation resolvable in a dataset, measured in metres." ;
+    sh:name "Spatial resolution in meters" ;
+    sh:path dcat:spatialResolutionInMeters .
+
+core-res:dcat-Dataset-dcat-temporalResolution a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:datatype xsd:duration ;
+    sh:description "The minimum time period resolvable in the dataset." ;
+    sh:maxCount 1 ;
+    sh:name "Temporal resolution" ;
+    sh:path dcat:temporalResolution .
+
+core-res:dcat-Dataset-dcat-theme a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:class skos:Concept ;
+    sh:description "A category of the Dataset." ;
+    sh:name "Theme" ;
+    sh:path dcat:theme ;
+    sh:sparql [ sh:select "SELECT ?this ?that WHERE { ?this <http://www.w3.org/ns/dcat#theme> ?that . ?that <http://www.w3.org/ns/dcat#theme> ?this .}" ] .
+
+core-res:dcat-Dataset-dcat-version a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:datatype rdfs:Literal ;
+    sh:description "The version indicator (name or identifier) of a resource." ;
+    sh:maxCount 1 ;
+    sh:name "Version" ;
+    sh:path dcat:version .
+
+core-res:dcat-Dataset-dcatap-applicableLegislation a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:class eli:LegalResource ;
+    sh:description "The legislation that mandates the creation or management of the Dataset." ;
+    sh:name "Applicable legislation" ;
+    sh:path dcatap:applicableLegislation ;
+    sh:sparql [ sh:select "SELECT ?this ?that WHERE { ?this <http://data.europa.eu/r5r/applicableLegislation> ?that . ?that <http://data.europa.eu/r5r/applicableLegislation> ?this .}" ] .
+
+core-res:dcat-Dataset-dct-accessRights a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:class dcterms:RightsStatement ;
+    sh:description "Information that indicates whether the Dataset is publicly accessible, has access restrictions, or is not public." ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:name "Access rights" ;
+    sh:path dcterms:accessRights ;
+    sh:sparql [ sh:select "SELECT ?this ?that WHERE { ?this <http://purl.org/dc/terms/accessRights> ?that . ?that <http://purl.org/dc/terms/accessRights> ?this .}" ] .
+
+core-res:dcat-Dataset-dct-accrualPeriodicity a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:class dcterms:Frequency ;
+    sh:description "The frequency at which the Dataset is updated." ;
+    sh:maxCount 1 ;
+    sh:name "Accrual periodicity" ;
+    sh:path dcterms:accrualPeriodicity ;
+    sh:sparql [ sh:select "SELECT ?this ?that WHERE { ?this <http://purl.org/dc/terms/accrualPeriodicity> ?that . ?that <http://purl.org/dc/terms/accrualPeriodicity> ?this .}" ] .
+
+core-res:dcat-Dataset-dct-conformsTo a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:class dcterms:Standard ;
+    sh:description "An implementing rule or other specification." ;
+    sh:name "Conforms to" ;
+    sh:path dcterms:conformsTo ;
+    sh:sparql [ sh:select "SELECT ?this ?that WHERE { ?this <http://purl.org/dc/terms/conformsTo> ?that . ?that <http://purl.org/dc/terms/conformsTo> ?this .}" ] .
+
+core-res:dcat-Dataset-dct-creator a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:class foaf:Agent ;
+    sh:description "An entity responsible for producing the dataset." ;
+    sh:name "Creator" ;
+    sh:path dcterms:creator ;
+    sh:sparql [ sh:select "SELECT ?this ?that WHERE { ?this <http://purl.org/dc/terms/creator> ?that . ?that <http://purl.org/dc/terms/creator> ?this .}" ] .
+
+core-res:dcat-Dataset-dct-description a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:datatype rdfs:Literal ;
+    sh:description "A free-text account of the Dataset." ;
+    sh:minCount 1 ;
+    sh:name "Description" ;
+    sh:path dcterms:description .
+
+core-res:dcat-Dataset-dct-identifier a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:datatype rdfs:Literal ;
+    sh:description "The main identifier for the Dataset, e.g. the URI or other unique identifier in the context of the Catalogue." ;
+    sh:minCount 1 ;
+    sh:name "Identifier" ;
+    sh:path dcterms:identifier .
+
+core-res:dcat-Dataset-dct-isReferencedBy a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:datatype rdfs:Resource ;
+    sh:description "A related resource, such as a publication, that references, cites, or otherwise points to the dataset." ;
+    sh:name "Is referenced by" ;
+    sh:path dcterms:isReferencedBy .
+
+core-res:dcat-Dataset-dct-issued a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:description "The date of formal issuance (e.g., publication) of the Dataset." ;
+    sh:maxCount 1 ;
+    sh:name "Issued" ;
+    sh:path dcterms:issued .
+
+core-res:dcat-Dataset-dct-language a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:class dcterms:LinguisticSystem ;
+    sh:description "A language of the Dataset." ;
+    sh:name "Language" ;
+    sh:path dcterms:language ;
+    sh:sparql [ sh:select "SELECT ?this ?that WHERE { ?this <http://purl.org/dc/terms/language> ?that . ?that <http://purl.org/dc/terms/language> ?this .}" ] .
+
+core-res:dcat-Dataset-dct-modified a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:description "The most recent date on which the Dataset was changed or modified." ;
+    sh:maxCount 1 ;
+    sh:name "Modified" ;
+    sh:path dcterms:modified .
+
+core-res:dcat-Dataset-dct-provenance a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:class dcterms:ProvenanceStatement ;
+    sh:description "A statement about the lineage of a Dataset." ;
+    sh:name "Provenance" ;
+    sh:path dcterms:provenance ;
+    sh:sparql [ sh:select "SELECT ?this ?that WHERE { ?this <http://purl.org/dc/terms/provenance> ?that . ?that <http://purl.org/dc/terms/provenance> ?this .}" ] .
+
+core-res:dcat-Dataset-dct-publisher a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:class foaf:Agent ;
+    sh:description "An entity (organisation) responsible for making the Dataset available." ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:name "Publisher" ;
+    sh:path dcterms:publisher ;
+    sh:sparql [ sh:select "SELECT ?this ?that WHERE { ?this <http://purl.org/dc/terms/publisher> ?that . ?that <http://purl.org/dc/terms/publisher> ?this .}" ] .
+
+core-res:dcat-Dataset-dct-relation a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:datatype rdfs:Resource ;
+    sh:description "A related resource." ;
+    sh:name "Relation" ;
+    sh:path dcterms:relation .
+
+core-res:dcat-Dataset-dct-source a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:class dcat:Dataset ;
+    sh:description "A related Dataset from which the described Dataset is derived." ;
+    sh:name "Source" ;
+    sh:path dcterms:source ;
+    sh:sparql [ sh:select "SELECT ?this ?that WHERE { ?this <http://purl.org/dc/terms/source> ?that . ?that <http://purl.org/dc/terms/source> ?this .}" ] .
+
+core-res:dcat-Dataset-dct-spatial a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:class dcterms:Location ;
+    sh:description "A geographic region that is covered by the Dataset." ;
+    sh:name "Spatial" ;
+    sh:path dcterms:spatial ;
+    sh:sparql [ sh:select "SELECT ?this ?that WHERE { ?this <http://purl.org/dc/terms/spatial> ?that . ?that <http://purl.org/dc/terms/spatial> ?this .}" ] .
+
+core-res:dcat-Dataset-dct-temporal a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:class dcterms:PeriodOfTime ;
+    sh:description "A temporal period that the Dataset covers." ;
+    sh:name "Temporal" ;
+    sh:path dcterms:temporal ;
+    sh:sparql [ sh:select "SELECT ?this ?that WHERE { ?this <http://purl.org/dc/terms/temporal> ?that . ?that <http://purl.org/dc/terms/temporal> ?this .}" ] .
+
+core-res:dcat-Dataset-dct-title a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:datatype rdfs:Literal ;
+    sh:description "A name given to the Dataset" ;
+    sh:minCount 1 ;
+    sh:name "Title" ;
+    sh:path dcterms:title .
+
+core-res:dcat-Dataset-dct-type a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:class skos:Concept ;
+    sh:description "A type of the Dataset." ;
+    sh:name "Type" ;
+    sh:path dcterms:type ;
+    sh:sparql [ sh:select "SELECT ?this ?that WHERE { ?this <http://purl.org/dc/terms/type> ?that . ?that <http://purl.org/dc/terms/type> ?this .}" ] .
+
+core-res:dcat-Dataset-dpv-hasData a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:class dpv:Data ;
+    sh:description "The type(s) of data protection, as defined in the context of the [[DGA]], that applies to the dataset." ;
+    sh:name "Has data" ;
+    sh:path dpv:hasData ;
+    sh:sparql [ sh:select "SELECT ?this ?that WHERE { ?this <https://w3id.org/dpv#hasData> ?that . ?that <https://w3id.org/dpv#hasData> ?this .}" ] .
+
+core-res:dcat-Dataset-foaf-page a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:class foaf:Document ;
+    sh:description "A page or document about this Dataset." ;
+    sh:name "Page" ;
+    sh:path foaf:page ;
+    sh:sparql [ sh:select "SELECT ?this ?that WHERE { ?this <http://xmlns.com/foaf/0.1/page> ?that . ?that <http://xmlns.com/foaf/0.1/page> ?this .}" ] .
+
+core-res:dcat-Dataset-prov-qualifiedAttribution a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:class prov:Attribution ;
+    sh:description "An Agent having some form of responsibility for the resource." ;
+    sh:name "Qualified attribution" ;
+    sh:path prov:qualifiedAttribution ;
+    sh:sparql [ sh:select "SELECT ?this ?that WHERE { ?this <http://www.w3.org/ns/prov#qualifiedAttribution> ?that . ?that <http://www.w3.org/ns/prov#qualifiedAttribution> ?this .}" ] .
+
+core-res:dcat-Dataset-prov-wasGeneratedBy a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:class prov:Activity ;
+    sh:description "provides the business context for, the creation of the dataset." ;
+    sh:name "Was generated by" ;
+    sh:path prov:wasGeneratedBy ;
+    sh:sparql [ sh:select "SELECT ?this ?that WHERE { ?this <http://www.w3.org/ns/prov#wasGeneratedBy> ?that . ?that <http://www.w3.org/ns/prov#wasGeneratedBy> ?this .}" ] .
+
+core-res:dcat-DatasetSeries-dcat-contactPoint a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:class vcard:Kind ;
+    sh:description "Contact information that can be used for sending comments about the DatasetSeries." ;
+    sh:name "Contact point" ;
+    sh:path dcat:contactPoint ;
+    sh:sparql [ sh:select "SELECT ?this ?that WHERE { ?this <http://www.w3.org/ns/dcat#contactPoint> ?that . ?that <http://www.w3.org/ns/dcat#contactPoint> ?this .}" ] .
+
+core-res:dcat-DatasetSeries-dcatap-applicableLegislation a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:class eli:LegalResource ;
+    sh:description "The legislation that mandates the creation or management of the Dataset Series." ;
+    sh:name "Applicable legislation" ;
+    sh:path dcatap:applicableLegislation ;
+    sh:sparql [ sh:select "SELECT ?this ?that WHERE { ?this <http://data.europa.eu/r5r/applicableLegislation> ?that . ?that <http://data.europa.eu/r5r/applicableLegislation> ?this .}" ] .
+
+core-res:dcat-DatasetSeries-dct-accrualPeriodicity a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:class dcterms:Frequency ;
+    sh:description "The frequency at which the Dataset Series is updated." ;
+    sh:maxCount 1 ;
+    sh:name "Accrual periodicity" ;
+    sh:path dcterms:accrualPeriodicity ;
+    sh:sparql [ sh:select "SELECT ?this ?that WHERE { ?this <http://purl.org/dc/terms/accrualPeriodicity> ?that . ?that <http://purl.org/dc/terms/accrualPeriodicity> ?this .}" ] .
+
+core-res:dcat-DatasetSeries-dct-description a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:datatype rdfs:Literal ;
+    sh:minCount 1 ;
+    sh:name "Description" ;
+    sh:path dcterms:description .
+
+core-res:dcat-DatasetSeries-dct-issued a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:description "The date of formal issuance (e.g., publication) of the Dataset Series." ;
+    sh:maxCount 1 ;
+    sh:name "Issued" ;
+    sh:path dcterms:issued .
+
+core-res:dcat-DatasetSeries-dct-modified a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:description "The most recent date on which the Dataset Series was changed or modified." ;
+    sh:maxCount 1 ;
+    sh:name "Modified" ;
+    sh:path dcterms:modified .
+
+core-res:dcat-DatasetSeries-dct-publisher a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:class foaf:Agent ;
+    sh:description "An entity (organisation) responsible for making the Dataset available." ;
+    sh:maxCount 1 ;
+    sh:name "Publisher" ;
+    sh:path dcterms:publisher ;
+    sh:sparql [ sh:select "SELECT ?this ?that WHERE { ?this <http://purl.org/dc/terms/publisher> ?that . ?that <http://purl.org/dc/terms/publisher> ?this .}" ] .
+
+core-res:dcat-DatasetSeries-dct-spatial a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:class dcterms:Location ;
+    sh:description "A geographic region that is covered by the Dataet Series." ;
+    sh:name "Spatial" ;
+    sh:path dcterms:spatial ;
+    sh:sparql [ sh:select "SELECT ?this ?that WHERE { ?this <http://purl.org/dc/terms/spatial> ?that . ?that <http://purl.org/dc/terms/spatial> ?this .}" ] .
+
+core-res:dcat-DatasetSeries-dct-temporal a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:class dcterms:PeriodOfTime ;
+    sh:description "A temporal period that the Dataset Series covers." ;
+    sh:name "Temporal" ;
+    sh:path dcterms:temporal ;
+    sh:sparql [ sh:select "SELECT ?this ?that WHERE { ?this <http://purl.org/dc/terms/temporal> ?that . ?that <http://purl.org/dc/terms/temporal> ?this .}" ] .
+
+core-res:dcat-DatasetSeries-dct-title a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:datatype rdfs:Literal ;
+    sh:description "A name given to the Dataset Series." ;
+    sh:minCount 1 ;
+    sh:name "Title" ;
+    sh:path dcterms:title .
+
+core-res:dcat-Distribution-adms-status a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:class skos:Concept ;
+    sh:description "The status of the distribution in the context of maturity lifecycle." ;
+    sh:maxCount 1 ;
+    sh:name "Status" ;
+    sh:path adms:status ;
+    sh:sparql [ sh:select "SELECT ?this ?that WHERE { ?this <http://www.w3.org/ns/adms#status> ?that . ?that <http://www.w3.org/ns/adms#status> ?this .}" ] .
+
+core-res:dcat-Distribution-dcat-accessService a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:class dcat:DataService ;
+    sh:description "A data service that gives access to the distribution of the dataset." ;
+    sh:name "Access service" ;
+    sh:path dcat:accessService ;
+    sh:sparql [ sh:select "SELECT ?this ?that WHERE { ?this <http://www.w3.org/ns/dcat#accessService> ?that . ?that <http://www.w3.org/ns/dcat#accessService> ?this .}" ] .
+
+core-res:dcat-Distribution-dcat-accessURL a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:datatype rdfs:Resource ;
+    sh:description "A URL that gives access to a Distribution of the Dataset." ;
+    sh:minCount 1 ;
+    sh:name "Access URL" ;
+    sh:path dcat:accessURL .
+
+core-res:dcat-Distribution-dcat-byteSize a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:datatype xsd:nonNegativeInteger ;
+    sh:description "The size of a Distribution in bytes." ;
+    sh:maxCount 1 ;
+    sh:name "Byte size" ;
+    sh:path dcat:byteSize .
+
+core-res:dcat-Distribution-dcat-compressFormat a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:class dcterms:MediaType ;
+    sh:description "compressed form, e.g. to reduce the size of the downloadable file. Usage Note: It SHOULD be expressed using a media type as defined in the official register of media types managed by IANA." ;
+    sh:maxCount 1 ;
+    sh:name "Compress format" ;
+    sh:path dcat:compressFormat ;
+    sh:sparql [ sh:select "SELECT ?this ?that WHERE { ?this <http://www.w3.org/ns/dcat#compressFormat> ?that . ?that <http://www.w3.org/ns/dcat#compressFormat> ?this .}" ] .
+
+core-res:dcat-Distribution-dcat-downloadURL a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:datatype rdfs:Resource ;
+    sh:description "A URL that is a direct link to a downloadable file in a given format." ;
+    sh:name "Download URL" ;
+    sh:path dcat:downloadURL .
+
+core-res:dcat-Distribution-dcat-mediaType a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:class dcterms:MediaType ;
+    sh:description "The media type of the Distribution as defined in the official register of media types managed by <a href=\"https://www.iana.org/\">IANA</a>." ;
+    sh:maxCount 1 ;
+    sh:name "Media type" ;
+    sh:path dcat:mediaType ;
+    sh:sparql [ sh:select "SELECT ?this ?that WHERE { ?this <http://www.w3.org/ns/dcat#mediaType> ?that . ?that <http://www.w3.org/ns/dcat#mediaType> ?this .}" ] .
+
+core-res:dcat-Distribution-dcat-packageFormat a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:class dcterms:MediaType ;
+    sh:description "The format of the file in which one or more data files are grouped together, e.g. to enable a set of related files to be downloaded together." ;
+    sh:maxCount 1 ;
+    sh:name "Package format" ;
+    sh:path dcat:packageFormat ;
+    sh:sparql [ sh:select "SELECT ?this ?that WHERE { ?this <http://www.w3.org/ns/dcat#packageFormat> ?that . ?that <http://www.w3.org/ns/dcat#packageFormat> ?this .}" ] .
+
+core-res:dcat-Distribution-dcat-spatialResolutionInMeters a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:datatype xsd:decimal ;
+    sh:description "The minimum spatial separation resolvable in a dataset distribution, measured in metres." ;
+    sh:maxCount 1 ;
+    sh:name "Spatial resolution in meters" ;
+    sh:path dcat:spatialResolutionInMeters .
+
+core-res:dcat-Distribution-dcat-temporalResolution a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:datatype xsd:duration ;
+    sh:description "The minimum time period resolvable in the dataset distribution." ;
+    sh:maxCount 1 ;
+    sh:name "Temporal resolution" ;
+    sh:path dcat:temporalResolution .
+
+core-res:dcat-Distribution-dcatap-applicableLegislation a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:class eli:LegalResource ;
+    sh:description "The legislation that mandates the creation or management of the Dataset" ;
+    sh:name "Applicable legislation" ;
+    sh:path dcatap:applicableLegislation ;
+    sh:sparql [ sh:select "SELECT ?this ?that WHERE { ?this <http://data.europa.eu/r5r/applicableLegislation> ?that . ?that <http://data.europa.eu/r5r/applicableLegislation> ?this .}" ] .
+
+core-res:dcat-Distribution-dcatap-availability a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:class skos:Concept ;
+    sh:description "An indication how long it is planned to keep the Distribution of the Dataset available." ;
+    sh:maxCount 1 ;
+    sh:name "Availability" ;
+    sh:path dcatap:availability ;
+    sh:sparql [ sh:select "SELECT ?this ?that WHERE { ?this <http://data.europa.eu/r5r/availability> ?that . ?that <http://data.europa.eu/r5r/availability> ?this .}" ] .
+
+core-res:dcat-Distribution-dct-conformsTo a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:class dcterms:Standard ;
+    sh:description "An established schema to which the described Distribution conforms." ;
+    sh:name "Conforms to" ;
+    sh:path dcterms:conformsTo ;
+    sh:sparql [ sh:select "SELECT ?this ?that WHERE { ?this <http://purl.org/dc/terms/conformsTo> ?that . ?that <http://purl.org/dc/terms/conformsTo> ?this .}" ] .
+
+core-res:dcat-Distribution-dct-description a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:datatype rdfs:Literal ;
+    sh:description "A free-text account of the Distribution." ;
+    sh:name "Description" ;
+    sh:path dcterms:description .
+
+core-res:dcat-Distribution-dct-format a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:class dcterms:MediaTypeOrExtent ;
+    sh:description "The file format of the Distribution." ;
+    sh:maxCount 1 ;
+    sh:name "Format" ;
+    sh:path dcterms:format ;
+    sh:sparql [ sh:select "SELECT ?this ?that WHERE { ?this <http://purl.org/dc/terms/format> ?that . ?that <http://purl.org/dc/terms/format> ?this .}" ] .
+
+core-res:dcat-Distribution-dct-issued a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:datatype xsd:dateTime ;
+    sh:description "The date of formal issuance (e.g., publication) of the Distribution." ;
+    sh:maxCount 1 ;
+    sh:name "Issued" ;
+    sh:path dcterms:issued .
+
+core-res:dcat-Distribution-dct-language a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:class dcterms:LinguisticSystem ;
+    sh:description "A language used in the Distribution." ;
+    sh:name "Language" ;
+    sh:path dcterms:language ;
+    sh:sparql [ sh:select "SELECT ?this ?that WHERE { ?this <http://purl.org/dc/terms/language> ?that . ?that <http://purl.org/dc/terms/language> ?this .}" ] .
+
+core-res:dcat-Distribution-dct-license a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:class dcterms:LicenseDocument ;
+    sh:description "A licence under which the Distribution is made available." ;
+    sh:maxCount 1 ;
+    sh:name "License" ;
+    sh:path dcterms:license ;
+    sh:sparql [ sh:select "SELECT ?this ?that WHERE { ?this <http://purl.org/dc/terms/license> ?that . ?that <http://purl.org/dc/terms/license> ?this .}" ] .
+
+core-res:dcat-Distribution-dct-modified a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:datatype xsd:dateTime ;
+    sh:description "The most recent date on which the Distribution was changed or modified." ;
+    sh:maxCount 1 ;
+    sh:name "Modified" ;
+    sh:path dcterms:modified .
+
+core-res:dcat-Distribution-dct-rights a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:class dcterms:RightsStatement ;
+    sh:description "A statement that specifies rights associated with the Distribution." ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:name "Rights" ;
+    sh:path dcterms:rights ;
+    sh:sparql [ sh:select "SELECT ?this ?that WHERE { ?this <http://purl.org/dc/terms/rights> ?that . ?that <http://purl.org/dc/terms/rights> ?this .}" ] .
+
+core-res:dcat-Distribution-dct-title a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:datatype rdfs:Literal ;
+    sh:description "A name given to the Distribution." ;
+    sh:name "Title" ;
+    sh:path dcterms:title .
+
+core-res:dcat-Distribution-foaf-page a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:class foaf:Document ;
+    sh:description "A page or document about this Distribution." ;
+    sh:name "Page" ;
+    sh:path foaf:page ;
+    sh:sparql [ sh:select "SELECT ?this ?that WHERE { ?this <http://xmlns.com/foaf/0.1/page> ?that . ?that <http://xmlns.com/foaf/0.1/page> ?this .}" ] .
+
+core-res:dcat-Distribution-odrl-hasPolicy a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:class odrl:Policy ;
+    sh:description "The policy expressing the rights associated with the distribution if using the [[ODRL]] vocabulary." ;
+    sh:maxCount 1 ;
+    sh:name "Has policy" ;
+    sh:path odrl:hasPolicy ;
+    sh:sparql [ sh:select "SELECT ?this ?that WHERE { ?this <http://www.w3.org/ns/odrl/2/hasPolicy> ?that . ?that <http://www.w3.org/ns/odrl/2/hasPolicy> ?this .}" ] .
+
+core-res:dcat-Distribution-spdx-checksum a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:class spdx:Checksum ;
+    sh:description "A mechanism that can be used to verify that the contents of a distribution have not changed." ;
+    sh:maxCount 1 ;
+    sh:name "Checksum" ;
+    sh:path spdx:checksum ;
+    sh:sparql [ sh:select "SELECT ?this ?that WHERE { ?this <http://spdx.org/rdf/terms#checksum> ?that . ?that <http://spdx.org/rdf/terms#checksum> ?this .}" ] .
+
+core-res:dct-LicenseDocument-dct-type a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:class skos:Concept ;
+    sh:description "A type of licence, e.g. indicating 'public domain' or 'royalties required'." ;
+    sh:name "Type" ;
+    sh:path dcterms:type ;
+    sh:sparql [ sh:select "SELECT ?this ?that WHERE { ?this <http://purl.org/dc/terms/type> ?that . ?that <http://purl.org/dc/terms/type> ?this .}" ] .
+
+core-res:dct-Location-locn-geometry a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:class locn:Geometry ;
+    sh:maxCount 1 ;
+    sh:name "Geometry" ;
+    sh:path locn:geometry ;
+    sh:sparql [ sh:select "SELECT ?this ?that WHERE { ?this <http://www.w3.org/ns/locn#geometry> ?that . ?that <http://www.w3.org/ns/locn#geometry> ?this .}" ] .
+
+core-res:dct-PeriodOfTime-dcat-endDate a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:description "The end of the period." ;
+    sh:maxCount 1 ;
+    sh:name "End date" ;
+    sh:path dcat:endDate .
+
+core-res:dct-PeriodOfTime-dcat-startDate a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:description "The start of the period." ;
+    sh:maxCount 1 ;
+    sh:name "Start date" ;
+    sh:path dcat:startDate .
+
+core-res:dct-PeriodOfTime-time-hasBeginning a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:datatype time:Instant ;
+    sh:description "The beginning of a period or interval." ;
+    sh:maxCount 1 ;
+    sh:name "Has beginning" ;
+    sh:path time:hasBeginning .
+
+core-res:dct-PeriodOfTime-time-hasEnd a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:datatype time:Instant ;
+    sh:description "The end of a period or interval." ;
+    sh:maxCount 1 ;
+    sh:name "Has end" ;
+    sh:path time:hasEnd .
+
+core-res:foaf-Agent-dct-type a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:class skos:Concept ;
+    sh:description "The nature of the agent." ;
+    sh:maxCount 1 ;
+    sh:name "Type" ;
+    sh:path dcterms:type ;
+    sh:sparql [ sh:select "SELECT ?this ?that WHERE { ?this <http://purl.org/dc/terms/type> ?that . ?that <http://purl.org/dc/terms/type> ?this .}" ] .
+
+core-res:foaf-Agent-foaf-name a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:datatype rdfs:Literal ;
+    sh:description "A name of the agent." ;
+    sh:minCount 1 ;
+    sh:name "Name" ;
+    sh:path foaf:name .
+
+core-res:skos-Concept-skos-prefLabel a sh:PropertyShape ;
+    rdfs:isDefinedBy core-res:core-shape ;
+    sh:datatype rdfs:Literal ;
+    sh:minCount 1 ;
+    sh:name "Pref label" ;
+    sh:path skos:prefLabel .
+
+core-res:core-shape a owl:Ontology ;
+    rdfs:label """This artefact provides the generic datashape specifications for the eProcurement Ontology Core.
+        The DCAT-AP-LU describes objects and concepts, with definitions, attributes and relationships which are used for sharing information about Catalogues containing Datasets and Data Services descriptions in Europe.
+        The provision of these concepts provides the basis for a common understanding of the domain for all stakeholders ensuring the quality of data exchange and transparency."""@en ;
+    dcterms:created "2025-12-15"^^xsd:date ;
+    dcterms:description """This artefact provides the generic datashape specifications for the DCAT-AP-LU.
+        The DCAT-AP-LU describes objects and concepts, with definitions, attributes and relationships which are used for sharing information about Catalogues containing Datasets and Data Services descriptions in Europe.
+        The provision of these concepts provides the basis for a common understanding of the domain for all stakeholders ensuring the quality of data exchange and transparency."""@en ;
+    dcterms:issued "2026-07-02"^^xsd:date ;
+    dcterms:license "Copyright 2025 Ministère de la Digitalisation, Luxembourg. All material in this repository is published under the license CC-BY 4.0, unless explicitly otherwise mentioned." ;
+    dcterms:publisher "https://mindig_lu.gitlab.io/DCAT-AP-LU" ;
+    dcterms:title "DCAT-AP-LU shapes"@en ;
+    vann:preferredNamespacePrefix "dal" ;
+    vann:preferredNamespaceUri "https://mindig_lu.gitlab.io/DCAT-AP-LU/#" ;
+    rdfs:comment "This version is automatically generated from dcat_ap_lu_CM.xml on 2026-07-02" ;
+    rdfs:seeAlso <https://mindig_lu.gitlab.io/DCAT-AP-LU/> ;
+    owl:imports dcterms:,
+        skos:,
+        <http://www.w3.org/ns/adms>,
+        <https://data.europa.eu/m8g>,
+        core-res:core,
+        core-res:core-restriction ;
+    owl:incompatibleWith "" ;
+    owl:priorVersion "https://mindig_lu.gitlab.io/DCAT-AP-LU#core-shape-2.0.0" ;
+    owl:versionIRI core-res:core-shape-2.1.0 ;
+    owl:versionInfo "2.1.0" .
+

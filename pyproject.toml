@@ -47,6 +47,8 @@ dependencies = [
     "Pillow>=12.2.0",
     "gunicorn==25.3.0",
     "rjsmin==1.2.5",
+    "rdflib==7.6.0",
+    "pyshacl==0.40.2",
 ]
 
 [project.urls]
