@@ -16,7 +16,7 @@
 
 import requests_mock
 
-from datacatalog import app
+from datacatalog.settings import TestConfig
 from datacatalog.connector.rems_connector import RemsConnector
 from datacatalog.exporter.entities_exporter import EntitiesExporter
 from datacatalog.models.dataset import Dataset
@@ -27,14 +27,14 @@ from tests.base_test import BaseTest
 __author__ = "Nirmeen Sallam"
 
 
-REMS_URL = app.config.get("REMS_URL", "http://rems-mock-host")
-REMS_API_USER = app.config.get("REMS_API_USER", "test-api-user")
-REMS_API_KEY = app.config.get("REMS_API_KEY", "test-api-key")
-REMS_WORKFLOW_ID = app.config.get("REMS_WORKFLOW_ID", 3)
-REMS_ORGANIZATION_ID = app.config.get(
-    "REMS_ORGANIZATION_ID", "89fca267-693e-41e1-830b-b4e6326c1dd0"
+REMS_URL = getattr(TestConfig, "REMS_URL", "http://rems-mock-host")
+REMS_API_USER = getattr(TestConfig, "REMS_API_USER", "test-api-user")
+REMS_API_KEY = getattr(TestConfig, "REMS_API_KEY", "test-api-key")
+REMS_WORKFLOW_ID = getattr(TestConfig, "REMS_WORKFLOW_ID", 3)
+REMS_ORGANIZATION_ID = getattr(
+    TestConfig, "REMS_ORGANIZATION_ID", "89fca267-693e-41e1-830b-b4e6326c1dd0"
 )
-REMS_LICENSES = app.config.get("REMS_LICENSES", [1, 2])
+REMS_LICENSES = getattr(TestConfig, "REMS_LICENSES", [1, 2])
 
 
 @requests_mock.Mocker()

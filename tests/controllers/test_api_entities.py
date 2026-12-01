@@ -25,6 +25,7 @@ import requests_mock
 from flask import url_for
 
 from datacatalog import app
+from datacatalog.settings import TestConfig
 from datacatalog.connector.dats_connector import DATSConnector
 from datacatalog.connector.geostudies_connector import GEOStudiesConnector
 from datacatalog.connector.json_connector import JSONConnector
@@ -44,7 +45,7 @@ from tests.base_test import BaseTest, get_resource_path
 
 __author__ = "Nirmeen Sallam"
 
-REMS_URL = app.config.get("REMS_URL", "http://rems-mock-host")
+REMS_URL = getattr(TestConfig, "REMS_URL", "http://rems-mock-host")
 
 
 class FakeStorageHandler(DownloadHandler):
