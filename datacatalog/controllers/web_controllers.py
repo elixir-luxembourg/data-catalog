@@ -29,7 +29,7 @@ HTML endpoints:
 
 import logging
 import re
-from typing import List, Tuple
+from typing import List, Optional, Tuple
 
 from flask import (
     render_template,
@@ -59,11 +59,17 @@ from ..exceptions import (
 from ..authentication.identity_claims import extract_identity_claims
 from ..exporter.dcat_ap_lu_catalog import (
     CATALOG_EXPORTERS,
+    CATALOG_MODELS,
     catalog_model,
     read_catalog_content,
 )
 from ..exporter.dcat_ap_lu_exporter import RDFLIB_FORMATS
-from ..exporter.export_models import EXPORT_MODELS, export_models_for
+from ..exporter.export_models import (
+    EXPORT_MODELS,
+    RDF_FORMATS,
+    ExportModel,
+    export_models_for,
+)
 from ..pagination import Pagination
 from solrorm import (
     Facet,
@@ -85,6 +91,86 @@ FAIR_EVALUATIONS_SHOW = app.config.get("FAIR_EVALUATIONS_SHOW")
 
 def make_key():
     return request.full_path
+
+
+HTML_MIMETYPE = "text/html"
+# the types an entity page with a DCAT record can be asked for, HTML first so
+# that it wins ties such as */*
+RDF_PAGE_MIMETYPES = [HTML_MIMETYPE] + [f.mimetype for f in RDF_FORMATS]
+
+
+def has_dcat_record(entity_name: str) -> bool:
+    """
+    Whether pages of this entity type can answer with a DCAT record: a DCAT
+    model of the export registry describes the type, whether or not the
+    instance enables it
+    """
+    return any(
+        entity_name in EXPORT_MODELS[name].entity_names
+        for name in CATALOG_MODELS
+        if name in EXPORT_MODELS
+    )
+
+
+def negotiated_mimetype(entity_name: str) -> str:
+    """
+    The type of the entity page the Accept header prefers: the page of an
+    entity type with a DCAT record also answers in RDF, others are always HTML
+    """
+    if not has_dcat_record(entity_name):
+        return HTML_MIMETYPE
+    return request.accept_mimetypes.best_match(
+        RDF_PAGE_MIMETYPES, default=HTML_MIMETYPE
+    )
+
+
+def entity_details_cache_key(entity_name: str, entity_id: str) -> str:
+    """
+    Cache key of an entity page: its path, plus the negotiated type when it is
+    not HTML, so that HTML and RDF clients never get each other's response
+    """
+    key = f"view/{request.path}"
+    mimetype = negotiated_mimetype(entity_name)
+    return key if mimetype == HTML_MIMETYPE else f"{key}#{mimetype}"
+
+
+def dcat_model_for(entity_name: str, entity: SolrEntity) -> Optional[ExportModel]:
+    """
+    The DCAT profile the entity page answers with when RDF is asked for:
+    DCAT-AP-LU, else DCAT-AP, None when neither is offered for this entity
+    """
+    models = {
+        model.name: model for model in export_models_for(app, entity_name, entity)
+    }
+    return next((models[name] for name in CATALOG_MODELS if name in models), None)
+
+
+def dcat_record_response(
+    entity_name: str, entity: SolrEntity, model: Optional[ExportModel], mimetype: str
+) -> Response:
+    """
+    The DCAT record of an entity, inline, in the RDF type negotiated; 406 with
+    the page's address when the entity has no DCAT record here
+    """
+    if model is None:
+        page_url = url_for(
+            "entity_details",
+            entity_name=entity_name,
+            entity_id=entity.id,
+            _external=True,
+        )
+        response = make_response(
+            f"This {entity_name} has no {mimetype} description here. "
+            f"Its page is {page_url}\n",
+            406,
+        )
+        response.mimetype = "text/plain"
+    else:
+        serialization_format = next(f for f in model.formats if f.mimetype == mimetype)
+        response = make_response(model.render(entity, serialization_format.name))
+        response.mimetype = mimetype
+    response.vary.add("Accept")
+    return response
 
 
 # errors handlers
@@ -409,14 +495,16 @@ def default_search(
 
 
 @app.route("/e/<entity_name>/<entity_id>", methods=["GET"])
-@app.cache.cached()
+@app.cache.cached(make_cache_key=entity_details_cache_key)
 def entity_details(entity_name: str, entity_id: str) -> Response:
     """
     Show the detailed view of a specific entity
     Template used is `entity_name`.html
+    A dataset page answers with the dataset's DCAT record instead when the
+    Accept header prefers Turtle, JSON-LD or RDF/XML to HTML.
     @param entity_name: name of the entity class
     @param entity_id: id of the entity
-    @return: HTML page
+    @return: HTML page, or the DCAT record of a dataset
     """
     try:
         values = get_entity_with_facets(entity_name, entity_id)
@@ -431,6 +519,10 @@ def entity_details(entity_name: str, entity_id: str) -> Response:
         return values
     results, facets = values
     entity = results.entities[0]
+    dcat_model = dcat_model_for(entity_name, entity)
+    mimetype = negotiated_mimetype(entity_name)
+    if mimetype != HTML_MIMETYPE:
+        return dcat_record_response(entity_name, entity, dcat_model, mimetype)
     entity_class = entity.__class__
     searcher = entity.query
     searcher_default_sort, searcher_default_sort_order = searcher.get_default_sort("")
@@ -461,6 +553,7 @@ def entity_details(entity_name: str, entity_id: str) -> Response:
         "attachments_exist": False,
         "show_deprecated": request.args.get("show_deprecated", "false") == "true",
         "export_models": export_models_for(app, entity_name, entity),
+        "dcat_model": dcat_model,
     }
 
     if hasattr(entity, "contacts"):
@@ -503,9 +596,14 @@ def entity_details(entity_name: str, entity_id: str) -> Response:
                 if not study_dataset.is_deprecated
             ]
 
-    return render_template(
-        entity_name + ".html", fair_evaluations_show=FAIR_EVALUATIONS_SHOW, **kwargs
+    page = make_response(
+        render_template(
+            entity_name + ".html", fair_evaluations_show=FAIR_EVALUATIONS_SHOW, **kwargs
+        )
     )
+    if has_dcat_record(entity_name):
+        page.vary.add("Accept")
+    return page
 
 
 def _get_entity_datasets(entity: SolrEntity) -> List[StudyDataset]:

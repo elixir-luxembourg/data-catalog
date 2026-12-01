@@ -5,6 +5,7 @@
 {% set study = dataset.study_entity %}
 {% set project = study.project_entity if study else dataset.project_entity %}
 {% set is_deprecated = dataset.deprecated == "Deprecated" %}
+{% set page_url = url_for('entity_details', entity_name='dataset', entity_id=dataset.id, _external=True) %}
 
 {% block jsonld %}
 {{ super() }}
@@ -66,6 +67,11 @@
 {{ super() }}
 {% if is_deprecated %}
 <meta name="robots" content="noindex">
+{% endif %}
+{% if dcat_model %}
+{% for serialization_format in dcat_model.formats %}
+<link rel="alternate" type="{{ serialization_format.mimetype }}" href="{{ page_url }}" title="{{ dcat_model.label }} record ({{ serialization_format.label }})">
+{% endfor %}
 {% endif %}
 <meta property="og:title" content="Dataset: {{ dataset.title }}">
 <meta property="og:description" content="{{ dataset.description | default('View dataset details on ' ~ config.get('TITLE')) }}">
@@ -243,6 +249,28 @@
             {% endif %}
           </dl>
         </section>
+      {% endif %}
+      {% if dcat_model %}
+        <details id="rdf-record" class="group border-t border-gray-200 pt-4">
+          <summary class="flex cursor-pointer list-none items-center gap-1.5 text-xs font-medium text-gray-500 hover:text-blue-900 [&::-webkit-details-marker]:hidden">
+            <i data-lucide="code" class="h-3.5 w-3.5" aria-hidden="true"></i>
+            <span>Use this record in your tools</span>
+            <i data-lucide="chevron-down" class="h-3.5 w-3.5 transition-transform group-open:rotate-180" aria-hidden="true"></i>
+          </summary>
+          <p class="mt-3 text-sm leading-relaxed text-gray-700">
+            This page's address also returns the record as RDF ({{ dcat_model.label }}): ask for
+            {% for serialization_format in dcat_model.formats %}{{ serialization_format.label }}{% if loop.revindex == 2 %} or {% elif not loop.last %}, {% endif %}{% endfor %}.
+          </p>
+          <div class="relative mt-3">
+            <code id="rdf-curl-command"
+                  class="block whitespace-pre-wrap break-all border border-sky-300 bg-sky-50 px-3 py-2 pr-12 font-mono text-xs leading-relaxed text-blue-900">curl -H "Accept: text/turtle" {{ page_url }}</code>
+            <button type="button" id="copy-rdf-curl" aria-label="Copy the command"
+                    class="absolute right-2 top-2 inline-flex items-center justify-center border border-sky-300 bg-white px-2 py-1 text-xs font-medium text-blue-900 transition-colors hover:border-blue-900 hover:bg-blue-900 hover:text-white focus:outline-none focus:ring-2 focus:ring-blue-900 focus:ring-offset-2">
+              <i data-lucide="copy" class="h-3.5 w-3.5" aria-hidden="true"></i>
+            </button>
+          </div>
+          <p id="copy-rdf-curl-status" class="mt-1 min-h-4 text-xs text-gray-700" aria-live="polite"></p>
+        </details>
       {% endif %}
     </aside>
 
@@ -537,6 +565,17 @@
                     }
                 }, 2000);
             }
+        });
+
+        const copyCurl = document.getElementById('copy-rdf-curl');
+        if (copyCurl) copyCurl.addEventListener('click', () => {
+            const status = document.getElementById('copy-rdf-curl-status');
+            const command = document.getElementById('rdf-curl-command').textContent.trim();
+            navigator.clipboard.writeText(command).then(
+                () => { status.textContent = 'Command copied to the clipboard'; },
+                () => { status.textContent = 'Could not copy, select the command to copy it'; }
+            );
+            setTimeout(() => { status.textContent = ''; }, 3000);
         });
 
         document.querySelectorAll('[data-expand]').forEach((el) => {
