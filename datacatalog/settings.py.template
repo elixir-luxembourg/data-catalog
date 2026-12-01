@@ -30,6 +30,12 @@ class Config(object):
     }
     DEFAULT_ENTITY = "dataset"
     # CUSTOM FOLDER TO ALLOW OVERRIDING THE  DEFAULT TEMPLATES
+    # It comes first in the loader, so a template there replaces the core one of the same name
+    # (it cannot extend it). To extend the dataset page instead, provide any of these optional partials:
+    # - dataset_extra_glance.html: extra <div><dt>...</dt><dd>...</dd></div> rows of the "At a glance" list
+    # - dataset_extra_panels.html: extra macros.start_panel(...) / macros.end_panel() panels, after
+    #   "Technical information"
+    # Both see the context of the page, e.g. dataset, facets_url and macros.
     # TEMPLATES_EXTRA_FOLDER = ""
     # TO GIVE MORE WEIGHT TO CERTAIN FIELDS FOR THE SEARCH RESULTS
     SOLR_BOOST = {

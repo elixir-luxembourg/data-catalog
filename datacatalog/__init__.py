@@ -426,6 +426,21 @@ def pluralize(number: int, singular: str = "", plural: str = "s") -> str:
         return plural
 
 
+@app.template_global()
+def template_exists(name: str) -> bool:
+    """
+    Tell whether the template loader can find a template, e.g. an optional partial
+    that a plugin provides in its TEMPLATES_EXTRA_FOLDER.
+    @param name: name of the template, e.g. 'dataset_extra_glance.html'
+    @return: True if the template exists
+    """
+    try:
+        app.jinja_env.loader.get_source(app.jinja_env, name)
+    except jinja2.TemplateNotFound:
+        return False
+    return True
+
+
 @app.context_processor
 def inject_access_handler():
     """

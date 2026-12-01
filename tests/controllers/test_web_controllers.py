@@ -28,10 +28,12 @@ from os import path
 from unittest.mock import MagicMock, patch
 
 from flask import url_for
+import jinja2
 import requests_mock
 
 import datacatalog
 from datacatalog import app
+from datacatalog.settings import TestConfig
 from datacatalog.connector.dats_connector import DATSConnector
 from datacatalog.connector.geostudies_connector import GEOStudiesConnector
 from datacatalog.connector.json_connector import JSONConnector
@@ -53,14 +55,14 @@ from tests.base_test import BaseTest, get_resource_path, get_clean_html_body
 
 __author__ = "Nirmeen Sallam"
 
-REMS_URL = app.config.get("REMS_URL", "http://rems-mock-host")
-REMS_API_USER = app.config.get("REMS_API_USER", "test-api-user")
-REMS_API_KEY = app.config.get("REMS_API_KEY", "test-api-key")
-REMS_WORKFLOW_ID = app.config.get("REMS_WORKFLOW_ID", 3)
-REMS_ORGANIZATION_ID = app.config.get(
-    "REMS_ORGANIZATION_ID", "89fca267-693e-41e1-830b-b4e6326c1dd0"
+REMS_URL = getattr(TestConfig, "REMS_URL", "http://rems-mock-host")
+REMS_API_USER = getattr(TestConfig, "REMS_API_USER", "test-api-user")
+REMS_API_KEY = getattr(TestConfig, "REMS_API_KEY", "test-api-key")
+REMS_WORKFLOW_ID = getattr(TestConfig, "REMS_WORKFLOW_ID", 3)
+REMS_ORGANIZATION_ID = getattr(
+    TestConfig, "REMS_ORGANIZATION_ID", "89fca267-693e-41e1-830b-b4e6326c1dd0"
 )
-REMS_LICENSES = app.config.get("REMS_LICENSES", [1, 2])
+REMS_LICENSES = getattr(TestConfig, "REMS_LICENSES", [1, 2])
 REMS_VERIFY_SSL = False
 
 
@@ -302,6 +304,62 @@ class TestWebControllers(BaseTest):
         self.assertEqual(0, html.count('class="dataset-contact"'))
         self.assertNotIn("Data owner", html)
         self.assertNotIn("Creators", html)
+
+    def test_entity_details_includes_the_plugin_partials(self):
+        dataset = Dataset(
+            title="Dataset with plugin partials", entity_id="plugin-partials"
+        )
+        dataset.dataset_contacts = [{"name": "Alice Martin"}]
+        dataset.file_formats = ["CSV"]
+        dataset.save()
+        self.solr_orm.commit()
+        plugin_templates = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, plugin_templates)
+        with open(path.join(plugin_templates, "dataset_extra_glance.html"), "w") as f:
+            f.write("<div><dt>Plugin glance</dt><dd>{{ dataset.title }}</dd></div>")
+        with open(path.join(plugin_templates, "dataset_extra_panels.html"), "w") as f:
+            f.write(
+                '{{ macros.start_panel("Plugin panel", "plugin-panel") }}'
+                "<dd>{{ facets_url.disease }}</dd>"
+                "{{ macros.end_panel() }}"
+            )
+        original_loader = app.jinja_loader
+        app.jinja_loader = jinja2.ChoiceLoader(
+            [jinja2.FileSystemLoader(plugin_templates), original_loader]
+        )
+        self.addCleanup(app.jinja_env.cache.clear)
+        self.addCleanup(setattr, app, "jinja_loader", original_loader)
+        with self.client as client:
+            response = client.get(
+                url_for("entity_details", entity_name="dataset", entity_id=dataset.id)
+            )
+        self.assert200(response)
+        html = response.data.decode("utf-8")
+        clean_text = get_clean_html_body(response)
+        # no core glance item, the plugin row alone shows the section
+        self.assertIn("At a glance", clean_text)
+        self.assertIn(
+            "<dt>Plugin glance</dt><dd>Dataset with plugin partials</dd>", html
+        )
+        self.assertIn("&amp;disease=</dd>", html)
+        # the plugin panel comes after "Technical information" and before "Creators"
+        self.assertLess(
+            html.index('id="technical-fields"'), html.index('id="plugin-panel-fields"')
+        )
+        self.assertLess(
+            html.index('id="plugin-panel-fields"'), html.index('id="contacts-fields"')
+        )
+
+    def test_entity_details_hides_the_glance_section_without_items(self):
+        dataset = Dataset(title="Dataset without glance", entity_id="no-glance")
+        dataset.save()
+        self.solr_orm.commit()
+        with self.client as client:
+            response = client.get(
+                url_for("entity_details", entity_name="dataset", entity_id=dataset.id)
+            )
+        self.assert200(response)
+        self.assertNotIn("At a glance", get_clean_html_body(response))
 
     def test_search_finds_a_dataset_by_any_contact_name(self):
         dataset = Dataset(title="Dataset with two contacts", entity_id="two-contacts")
