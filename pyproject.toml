@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "datacatalog"
-version = "0.0.1"
+version = "3.0.0"
 authors = [{ name = "Valentin Grouès", email = "valentin.groues@uni.lu" }]
 description = "A tool for advertising bio-medical projects and their associated datasets."
 keywords = ["data catalog", "lcsb"]
@@ -47,6 +47,8 @@ dependencies = [
     "Pillow>=12.2.0",
     "gunicorn==25.3.0",
     "rjsmin==1.2.5",
+    "rdflib==7.6.0",
+    "pyshacl==0.40.2",
 ]
 
 [project.urls]

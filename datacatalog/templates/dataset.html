@@ -5,65 +5,25 @@
 {% set study = dataset.study_entity %}
 {% set project = study.project_entity if study else dataset.project_entity %}
 {% set is_deprecated = dataset.deprecated == "Deprecated" %}
+{% set page_url = url_for('entity_details', entity_name='dataset', entity_id=dataset.id, _external=True) %}
 
 {% block jsonld %}
 {{ super() }}
-<script type="application/ld+json">
-    {
-      "@context": "http://schema.org",
-      "@id": "{{ request.url }}",
-      "@type": "Dataset",
-      "http://purl.org/dc/terms/conformsTo": {
-        "@id": "https://bioschemas.org/profiles/Dataset/0.5-DRAFT",
-        "@type": "CreativeWork"
-      },
-      "description": "{{ dataset.title }}",
-      "identifier": [
-        {
-          "@id": "{{ dataset.id }}",
-          "@type": "PropertyValue"
-        }
-      ],
-      "includedInDataCatalog": [
-        {
-          "@context": "http://schema.org",
-          "@type": "DataCatalog",
-          "name": "{{ config.get('TITLE', 'Data Catalogue') }}",
-          "url": "{{ config.get('BASE_URL') }}"
-        }
-      ],
-      {% if dataset.data_types %}
-        "measurementTechnique": [
-            {%- for t in dataset.data_types %}
-                "{{ t }}"{{ ", " if not loop.last }}
-            {%- endfor %}
-            ],
-      {% endif %}
-      "keywords":"{{ dataset.get_keywords() | render_keywords | safe }}",
-      "name": "{{ dataset.title }}",
-      "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
-      {% if dataset.dataset_link_href -%}
-        "distribution": {
-            "@id": "{{ dataset.dataset_link_href }}",
-            "@type": "DataDownload"
-        },
-      {% endif %}
-      "version": "{{ dataset.version }}",
-    {% if dataset.dataset_created %}
-          "dateCreated": "{{ dataset.dataset_created | date }}",
-    {% endif %}
-    {% if dataset.dataset_modified %}
-          "dateModified": "{{ dataset.dataset_modified | date }}",
-    {% endif %}
-      "url": "{{ request.url }}"
-    }
-</script>
+<script type="application/ld+json">{{ dataset.to_json_ld() | tojson }}</script>
 {% endblock %}
 
 {% block title %}Dataset - {{ dataset.title }}{% endblock %}
 
 {% block meta %}
 {{ super() }}
+{% if is_deprecated %}
+<meta name="robots" content="noindex">
+{% endif %}
+{% if dcat_model %}
+{% for serialization_format in dcat_model.formats %}
+<link rel="alternate" type="{{ serialization_format.mimetype }}" href="{{ page_url }}" title="{{ dcat_model.label }} record ({{ serialization_format.label }})">
+{% endfor %}
+{% endif %}
 <meta property="og:title" content="Dataset: {{ dataset.title }}">
 <meta property="og:description" content="{{ dataset.description | default('View dataset details on ' ~ config.get('TITLE')) }}">
 {% endblock %}
@@ -121,10 +81,13 @@
         {{ macros.split_labels(dataset.tags) }}
       </div>
     {% endif %}
+
+    {# extension point: a plugin can add content at the end of the header, e.g. key figures #}
+    {% include 'dataset_extra_header.html' ignore missing %}
     </header>
 
     <aside class="order-2 space-y-6 lg:order-none lg:col-start-1 lg:row-span-2 lg:row-start-1">
-      {% if glance_items %}
+      {% if glance_items or template_exists('dataset_extra_glance.html') %}
         <section class="relative">
           <h2 class="font-display text-base font-semibold text-blue-900">At a glance</h2>
           <dl class="mt-3 divide-y divide-gray-100">
@@ -134,6 +97,8 @@
                 <dd class="min-w-0 text-right text-sm font-semibold text-blue-900 lg:text-base">{{ item.value }}</dd>
               </div>
             {% endfor %}
+            {# extension point: a plugin can add <div><dt>…</dt><dd>…</dd></div> rows #}
+            {% include 'dataset_extra_glance.html' ignore missing %}
           </dl>
         </section>
       {% endif %}
@@ -180,11 +145,11 @@
                     id="open-citation-modal"
                     class="inline-flex items-center justify-center gap-2 border border-blue-900 bg-white px-3 py-2 text-sm font-semibold text-blue-900 transition-colors hover:bg-blue-900 hover:text-white focus:outline-none focus:ring-2 focus:ring-blue-900 focus:ring-offset-2">
               <i data-lucide="quote" class="h-4 w-4"></i>
-              <span>Cite</span>
+              <span>Cite this record</span>
             </button>
 
             {% if config.get('ALLOW_ENTITY_EXPORT', False) %}
-              {{ macros.btn_secondary(url_for('export_dats_entity', entity_name='dataset', entity_id=dataset.id), "Export as DATS", icon="download") }}
+              {{ macros.export_metadata('dataset', dataset.id, export_models) }}
             {% endif %}
           </div>
         </section>
@@ -224,10 +189,10 @@
             {{ study.title }}
           </a>
           <dl class="mt-3 space-y-2.5">
-            {% if study.primary_purpose %}
+            {% if study.acronym and study.acronym != study.title %}
               <div>
-                <dt class="text-xs font-medium text-gray-500">Primary purpose</dt>
-                <dd class="mt-1 text-sm leading-relaxed text-blue-900 lg:text-base">{{ study.primary_purpose }}</dd>
+                <dt class="text-xs font-medium text-gray-500">Acronym</dt>
+                <dd class="mt-1 text-sm leading-relaxed text-blue-900 lg:text-base">{{ study.acronym }}</dd>
               </div>
             {% endif %}
             {% if study.organisms %}
@@ -238,6 +203,28 @@
             {% endif %}
           </dl>
         </section>
+      {% endif %}
+      {% if dcat_model %}
+        <details id="rdf-record" class="group border-t border-gray-200 pt-4">
+          <summary class="flex cursor-pointer list-none items-center gap-1.5 text-xs font-medium text-gray-500 hover:text-blue-900 [&::-webkit-details-marker]:hidden">
+            <i data-lucide="code" class="h-3.5 w-3.5" aria-hidden="true"></i>
+            <span>Use this record in your tools</span>
+            <i data-lucide="chevron-down" class="h-3.5 w-3.5 transition-transform group-open:rotate-180" aria-hidden="true"></i>
+          </summary>
+          <p class="mt-3 text-sm leading-relaxed text-gray-700">
+            This page's address also returns the record as RDF ({{ dcat_model.label }}): ask for
+            {% for serialization_format in dcat_model.formats %}{{ serialization_format.label }}{% if loop.revindex == 2 %} or {% elif not loop.last %}, {% endif %}{% endfor %}.
+          </p>
+          <div class="relative mt-3">
+            <code id="rdf-curl-command"
+                  class="block whitespace-pre-wrap break-all border border-sky-300 bg-sky-50 px-3 py-2 pr-12 font-mono text-xs leading-relaxed text-blue-900">curl -H "Accept: text/turtle" {{ page_url }}</code>
+            <button type="button" id="copy-rdf-curl" aria-label="Copy the command"
+                    class="absolute right-2 top-2 inline-flex items-center justify-center border border-sky-300 bg-white px-2 py-1 text-xs font-medium text-blue-900 transition-colors hover:border-blue-900 hover:bg-blue-900 hover:text-white focus:outline-none focus:ring-2 focus:ring-blue-900 focus:ring-offset-2">
+              <i data-lucide="copy" class="h-3.5 w-3.5" aria-hidden="true"></i>
+            </button>
+          </div>
+          <p id="copy-rdf-curl-status" class="mt-1 min-h-4 text-xs text-gray-700" aria-live="polite"></p>
+        </details>
       {% endif %}
     </aside>
 
@@ -261,7 +248,8 @@
           </dl>
         </section>
       {% endif %}
-      {% if not is_deprecated and (dataset.version or dataset.dataset_created or dataset.dataset_modified or dataset.data_standards or dataset.data_types or dataset.samples_type or study.samples_type or dataset.samples_number or dataset.disease or dataset.treatment_category or dataset.treatment_name) %}
+      {% if not is_deprecated %}
+        {% if dataset.version or dataset.dataset_created or dataset.dataset_modified or dataset.data_standards or dataset.data_types or dataset.samples_type or study.samples_type or dataset.samples_number or dataset.disease or dataset.treatment_category or dataset.treatment_name %}
         {{ macros.start_panel("General information", "general", expanded=True) }}
         <div class="mb-4 flex flex-wrap gap-x-12 gap-y-4">
           {% if dataset.version %}
@@ -307,6 +295,7 @@
         {{ macros.show_field_list(dataset.treatment_category, "Treatment or experiment categories", facet_url=facets_url.treatment_category) }}
         {{ macros.show_field_list(dataset.treatment_name, "Treatment or experiment names", facet_url=facets_url.treatment_name) }}
         {{ macros.end_panel() }}
+        {% endif %}
 
         {% if dataset.checksum or dataset.checksum_algorithm or dataset.file_formats or dataset.size or dataset.number_of_files %}
           {{ macros.start_panel("Technical information", "technical") }}
@@ -320,12 +309,29 @@
           {{ macros.end_panel() }}
         {% endif %}
 
-        {% if dataset.dataset_owner or dataset.dataset_contact %}
-          {{ macros.start_panel("Dataset contacts", "contacts") }}
-          {{ macros.show_field_text(dataset.dataset_owner, "Data owner") }}
-          {{ macros.show_field_text(dataset.dataset_contact, "Main contact") }}
-          {{ macros.show_field_text(dataset.dataset_email, "Email") }}
-          {{ macros.show_field_text(dataset.dataset_affiliation, "Affiliation") }}
+        {# extension point: a plugin can add macros.start_panel(...) / macros.end_panel() panels #}
+        {% include 'dataset_extra_panels.html' ignore missing %}
+
+        {% set contact_persons = dataset.contact_persons %}
+        {% if contact_persons %}
+          {{ macros.start_panel("Creators", "contacts") }}
+          <dd class="mt-1 text-sm leading-relaxed text-blue-900 lg:text-base">
+            <ul role="list" class="space-y-3">
+              {% for contact in contact_persons %}
+                <li class="dataset-contact">
+                  <span class="block font-medium">{{ contact.name }}</span>
+                  {% if contact.affiliation %}
+                    <span class="block text-gray-700">{{ contact.affiliation }}</span>
+                  {% endif %}
+                  {% if contact.email %}
+                    <a href="mailto:{{ contact.email }}"
+                       aria-label="Email {{ contact.name }} ({{ contact.email }})"
+                       class="text-blue-900 underline underline-offset-2 hover:text-blue-800">{{ contact.email }}</a>
+                  {% endif %}
+                </li>
+              {% endfor %}
+            </ul>
+          </dd>
           {{ macros.end_panel() }}
         {% endif %}
 
@@ -453,21 +459,21 @@
   </div>
 </article>
 
-<dialog id="citationModal" class="fixed inset-0 m-auto h-fit w-[calc(100%-2rem)] max-w-2xl border border-gray-200 bg-white p-0 shadow-xl backdrop:bg-black/60">
+<dialog id="citationModal" aria-labelledby="citation-modal-title" class="fixed inset-0 m-auto h-fit w-[calc(100%-2rem)] max-w-2xl border border-gray-200 bg-white p-0 shadow-xl backdrop:bg-black/60">
     <div>
         <div class="flex items-center justify-between border-b border-gray-200 px-5 py-3">
-            <h4 class="font-display text-lg font-semibold leading-snug text-blue-900">Cite this dataset</h4>
+            <h4 id="citation-modal-title" class="font-display text-lg font-semibold leading-snug text-blue-900">Cite this record</h4>
             <button type="button" id="close-citation-modal" aria-label="Close"
                     class="inline-flex items-center justify-center p-1 text-blue-900 transition-colors hover:bg-gray-100">
                 <i data-lucide="x" class="h-5 w-5"></i>
             </button>
         </div>
         <div class="space-y-3 px-5 py-4">
-            <p class="text-sm leading-relaxed text-gray-700 lg:text-base">APA citation format. Copy the citation below and paste it into your reference manager or document.</p>
+            <p class="text-sm leading-relaxed text-gray-700 lg:text-base">To cite this catalogue record, use the following citation:</p>
             <div class="relative">
                 <blockquote id="citation-text"
                             class="border border-sky-300 bg-sky-50 px-4 py-3 pr-12 text-sm leading-relaxed text-blue-900 lg:text-base">
-                    ELIXIR Luxembourg. ({{ dataset.dataset_created.year if dataset.dataset_created else 'n.d.' }}). {{ dataset.title }}{% if dataset.version %} ({{ dataset.version }}){% endif %} [Data set]. {{ url_for('entity_details', entity_name='dataset', entity_id=dataset.id, _external=True) }}
+                    ELIXIR Luxembourg. ({{ dataset.dataset_created.year if dataset.dataset_created else 'n.d.' }}). <i style="margin-right: 0.15em">{{ dataset.title }}</i> ({{ dataset.id }}) [Dataset record]. {{ url_for('entity_details', entity_name='dataset', entity_id=dataset.id, _external=True) }}
                 </blockquote>
                 <button type="button" id="copy-btn" aria-label="Copy citation"
                         class="absolute right-2 top-2 inline-flex items-center justify-center gap-1.5 border border-sky-300 bg-white px-2 py-1 text-xs font-medium text-blue-900 transition-colors hover:border-blue-900 hover:bg-blue-900 hover:text-white focus:outline-none focus:ring-2 focus:ring-blue-900 focus:ring-offset-2">
@@ -475,6 +481,9 @@
                     <span class="sr-only">Copy</span>
                 </button>
             </div>
+            <p class="text-sm leading-relaxed text-gray-700 lg:text-base">Please also check the
+                {% if dataset.use_conditions and not is_deprecated %}<a href="#use-conditions-fields" id="citation-use-conditions-link" class="text-blue-900 underline underline-offset-2 hover:text-blue-800">Data use conditions</a>{% else %}<strong>Data use conditions</strong>{% endif %}
+                section for any provider-specified citation or acknowledgment requirements.</p>
         </div>
     </div>
 </dialog>
@@ -490,6 +499,12 @@
         const copy = document.getElementById('copy-btn');
         if (open && dialog) open.addEventListener('click', () => dialog.showModal());
         if (close) close.addEventListener('click', () => dialog.close());
+        const conditionsLink = document.getElementById('citation-use-conditions-link');
+        if (conditionsLink) conditionsLink.addEventListener('click', () => {
+            dialog.close();
+            const section = document.getElementById('use-conditions-fields');
+            if (section) section.open = true;
+        });
         if (copy) copy.addEventListener('click', (e) => {
             const icon = e.currentTarget.querySelector('[data-lucide]');
             navigator.clipboard.writeText(document.getElementById('citation-text').textContent.trim());
@@ -504,6 +519,17 @@
                     }
                 }, 2000);
             }
+        });
+
+        const copyCurl = document.getElementById('copy-rdf-curl');
+        if (copyCurl) copyCurl.addEventListener('click', () => {
+            const status = document.getElementById('copy-rdf-curl-status');
+            const command = document.getElementById('rdf-curl-command').textContent.trim();
+            navigator.clipboard.writeText(command).then(
+                () => { status.textContent = 'Command copied to the clipboard'; },
+                () => { status.textContent = 'Could not copy, select the command to copy it'; }
+            );
+            setTimeout(() => { status.textContent = ''; }, 3000);
         });
 
         document.querySelectorAll('[data-expand]').forEach((el) => {

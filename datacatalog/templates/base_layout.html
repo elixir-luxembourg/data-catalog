@@ -20,6 +20,9 @@
   <link rel="icon" type="image/png" href="{{ url_for('static', filename='public/images/favicon.png') }}" />
   <link rel="shortcut icon" type="image/png" href="{{ url_for('static', filename='public/images/favicon.png') }}" />
   <link rel="apple-touch-icon" href="{{ url_for('static', filename='public/images/datacatalog_logo.png') }}" />
+  {% if dcat_catalog_enabled %}
+  <link rel="alternate" type="text/turtle" href="{{ url_for('dcat_catalog') }}" title="{{ dcat_catalog_profile }} catalogue" />
+  {% endif %}
   {% endblock %}
   {% block jsonld %}
   <script type="application/ld+json">

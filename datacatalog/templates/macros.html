@@ -502,3 +502,95 @@
         <span>{{ label }}</span>
     </a>
 {% endmacro %}
+
+{#
+  "Export record metadata" button and its dialog. The button is a plain link to the
+  DATS download, so it works without JavaScript; with it, the link opens the dialog,
+  where the model and, when the model offers several, the serialization format are chosen.
+#}
+{% macro export_metadata(entity_name, entity_id, export_models) %}
+  {% if export_models %}
+    {% set default_model = export_models[0] %}
+    {% set export_url = url_for('export_entity', entity_name=entity_name, entity_id=entity_id) %}
+    <a href="{{ export_url }}?model={{ default_model.name }}&amp;format={{ default_model.default_format.name }}"
+       id="open-export-modal"
+       aria-haspopup="dialog"
+       title="Download the metadata of this record"
+       class="inline-flex items-center justify-center gap-2 border border-blue-900 bg-white px-4 py-2 text-sm font-semibold text-blue-900 transition-colors hover:bg-blue-900 hover:text-white focus:outline-none focus:ring-2 focus:ring-blue-900 focus:ring-offset-2">
+      <i data-lucide="download" class="h-4 w-4" aria-hidden="true"></i>
+      <span>Export record metadata</span>
+    </a>
+    <dialog id="export-modal" aria-labelledby="export-modal-title" data-export-url="{{ export_url }}"
+            class="fixed inset-0 m-auto h-fit w-[calc(100%-2rem)] max-w-xl border border-gray-200 bg-white p-0 text-left shadow-xl backdrop:bg-black/60">
+      <div class="flex items-center justify-between border-b border-gray-200 px-5 py-3">
+        <h2 id="export-modal-title" class="font-display text-lg font-semibold leading-snug text-blue-900">Export record metadata</h2>
+        <button type="button" data-export-close aria-label="Close"
+                class="inline-flex items-center justify-center p-1 text-blue-900 transition-colors hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-900">
+          <i data-lucide="x" class="h-5 w-5" aria-hidden="true"></i>
+        </button>
+      </div>
+      <form method="dialog" class="space-y-4 px-5 py-4">
+        <fieldset>
+          <legend class="text-sm font-semibold text-blue-900">Metadata model</legend>
+          <div class="mt-2 space-y-2">
+            {% for model in export_models %}
+              <div class="flex items-start gap-2">
+                <input type="radio" name="model" value="{{ model.name }}" id="export-model-{{ model.name }}"
+                       aria-describedby="export-model-{{ model.name }}-hint"
+                       data-default-format="{{ model.default_format.name }}"
+                       class="mt-1 h-4 w-4 accent-blue-900"
+                       {% if loop.first %}checked{% endif %}>
+                <div>
+                  <label for="export-model-{{ model.name }}" class="text-sm font-medium text-gray-900">{{ model.label }}</label>
+                  <p id="export-model-{{ model.name }}-hint" class="text-sm text-gray-700">{{ model.hint }}</p>
+                  <a href="{{ model.specification_url }}" target="_blank" rel="noopener"
+                     data-export-specification="{{ model.name }}"
+                     class="inline-flex items-center gap-1 text-sm text-blue-900 underline underline-offset-2 hover:text-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-900">
+                    {{ model.label }} specification<span class="sr-only"> (opens in a new tab)</span>
+                    <i data-lucide="external-link" class="h-3 w-3 shrink-0" aria-hidden="true"></i>
+                  </a>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        </fieldset>
+        {% for model in export_models %}
+          {% if model.formats | length > 1 %}
+            <fieldset data-export-formats="{{ model.name }}"{% if not loop.first %} hidden{% endif %}>
+              <legend class="text-sm font-semibold text-blue-900">Serialization format</legend>
+              <div class="mt-2 flex flex-wrap gap-x-5 gap-y-2">
+                {% for serialization_format in model.formats %}
+                  <div class="flex items-center gap-2">
+                    <input type="radio" name="format-{{ model.name }}" value="{{ serialization_format.name }}"
+                           id="export-format-{{ model.name }}-{{ serialization_format.name }}"
+                           class="h-4 w-4 accent-blue-900"
+                           {% if loop.first %}checked{% endif %}>
+                    <label for="export-format-{{ model.name }}-{{ serialization_format.name }}" class="text-sm text-gray-900">{{ serialization_format.label }}</label>
+                  </div>
+                {% endfor %}
+              </div>
+            </fieldset>
+          {% else %}
+            <p data-export-formats="{{ model.name }}" class="text-sm text-gray-700"{% if not loop.first %} hidden{% endif %}>
+              <span class="font-semibold text-blue-900">Format:</span> {{ model.default_format.label }}
+            </p>
+          {% endif %}
+        {% endfor %}
+        <div class="flex flex-wrap justify-end gap-3 border-t border-gray-200 pt-4">
+          <button type="button" data-export-close
+                  class="inline-flex items-center justify-center border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-800 transition-colors hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-900 focus:ring-offset-2">
+            Cancel
+          </button>
+          <a id="export-download"
+             href="{{ export_url }}?model={{ default_model.name }}&amp;format={{ default_model.default_format.name }}"
+             download
+             class="inline-flex items-center justify-center gap-2 border border-blue-900 bg-blue-900 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-900 focus:ring-offset-2">
+            <i data-lucide="download" class="h-4 w-4" aria-hidden="true"></i>
+            <span>Download</span>
+          </a>
+        </div>
+      </form>
+    </dialog>
+    <script src="{{ url_for('static', filename='js/export_modal.js') }}" defer></script>
+  {% endif %}
+{% endmacro %}

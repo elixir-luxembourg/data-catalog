@@ -91,5 +91,20 @@
     </div>
   </section>
 
+  {% if dcat_catalog_enabled %}
+  <section aria-labelledby="dcat-catalog-heading" class="space-y-4">
+    <h2 id="dcat-catalog-heading" class="font-display text-2xl font-semibold text-blue-900 lg:text-3xl">Machine-readable catalogue</h2>
+    <p class="max-w-3xl text-sm leading-relaxed text-gray-800 lg:text-base">
+      The open access datasets are published as a
+      <a href="{{ url_for('dcat_catalog') }}" class="font-semibold text-blue-900 underline underline-offset-2 hover:text-blue-800">{{ dcat_catalog_profile }} catalogue</a>
+      in Turtle, also available in
+      <a href="{{ url_for('dcat_catalog', format='jsonld') }}" class="font-semibold text-blue-900 underline underline-offset-2 hover:text-blue-800">JSON-LD</a>
+      and
+      <a href="{{ url_for('dcat_catalog', format='rdfxml') }}" class="font-semibold text-blue-900 underline underline-offset-2 hover:text-blue-800">RDF/XML</a>,
+      for open data portals such as {{ 'data.public.lu' if dcat_catalog_profile == 'DCAT-AP-LU' else 'data.europa.eu' }} to harvest.
+    </p>
+  </section>
+  {% endif %}
+
 </div>
 {% endblock %}

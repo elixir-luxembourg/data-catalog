@@ -61,6 +61,39 @@ class TestSitemapGenerator(BaseTest):
         self.assertIsNotNone(generate_sitemap())
         self.assertTrue(generate_sitemap())
 
+    def test_generate_sitemap_lists_only_pages(self):
+        sitemap = generate_sitemap()
+        dataset = next(Dataset.query.all())
+        self.assertIn(f"{self.host_base}/e/dataset/{dataset.id}<", sitemap)
+        self.assertIn(f"{self.host_base}/about<", sitemap)
+        for excluded in [
+            "/api/",
+            "/export",
+            "/request_access/",
+            "/login",
+            "/logout",
+            "/search",
+        ]:
+            self.assertNotIn(excluded, sitemap.replace(self.host_base, ""))
+
+    def test_generate_sitemap_is_a_urlset(self):
+        sitemap = generate_sitemap()
+        self.assertIn("<urlset", sitemap)
+        self.assertIn("<url>", sitemap)
+        self.assertNotIn("<sitemapindex", sitemap)
+        self.assertNotIn("<sitemap>", sitemap)
+
+    def test_generate_sitemap_leaves_out_deprecated_datasets(self):
+        active_dataset, deprecated_dataset = list(Dataset.query.all())[:2]
+        active_dataset.deprecated = "Active"
+        active_dataset.save()
+        deprecated_dataset.deprecated = "Deprecated"
+        deprecated_dataset.save()
+        self.solr_orm.commit()
+        sitemap = generate_sitemap()
+        self.assertIn(f"/e/dataset/{active_dataset.id}<", sitemap)
+        self.assertNotIn(deprecated_dataset.id, sitemap)
+
     def test_get_dynamic_url(self):
         for rule in app.url_map.iter_rules():
             if (

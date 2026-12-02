@@ -24,17 +24,15 @@ Loads configuration and creates the Flask application
 
 import logging
 import os
-import json
 from collections import defaultdict
 from datetime import datetime
 from importlib import import_module
 from logging.config import dictConfig
-from typing import Optional, List
+from typing import Optional
 
 import jinja2
 import ldap
 
-from solrorm import SolrField
 from flask import Flask, request, redirect, url_for
 from flask_assets import Environment
 from flask_caching import Cache
@@ -325,21 +323,6 @@ def _jinja2_filter_use_conditions(form):
     return result, icons
 
 
-@app.template_filter("render_keywords")
-def _jinja_2_filter_render_keywords(keywords: List["SolrField"]) -> str:
-    entries = [
-        ", ".join(entry) if isinstance(entry, list) else entry
-        for entry in keywords
-        if entry
-    ]
-    return json.dumps(
-        [
-            {"@type": "DefinedTerm", "@id": "", "name": f"{keyword}"}
-            for keyword in entries
-        ]
-    )
-
-
 @app.template_filter("dt")
 def _jinja2_filter_datetime(date: datetime, fmt: Optional[str] = None) -> Optional[str]:
     """
@@ -426,6 +409,21 @@ def pluralize(number: int, singular: str = "", plural: str = "s") -> str:
         return plural
 
 
+@app.template_global()
+def template_exists(name: str) -> bool:
+    """
+    Tell whether the template loader can find a template, e.g. an optional partial
+    that a plugin provides in its TEMPLATES_EXTRA_FOLDER.
+    @param name: name of the template, e.g. 'dataset_extra_glance.html'
+    @return: True if the template exists
+    """
+    try:
+        app.jinja_env.loader.get_source(app.jinja_env, name)
+    except jinja2.TemplateNotFound:
+        return False
+    return True
+
+
 @app.context_processor
 def inject_access_handler():
     """
@@ -443,6 +441,25 @@ from . import controllers  # noqa: E402
 
 # Import to register filter
 from .storage_handler import all_handlers  # noqa: E402
+from .exporter.export_models import warn_about_incomplete_export_settings  # noqa: E402
+from .exporter.dcat_ap_lu_catalog import (  # noqa: E402
+    catalog_profile_name,
+    warn_about_incomplete_catalog_settings,
+)
+
+warn_about_incomplete_export_settings(app)
+warn_about_incomplete_catalog_settings(app)
+
+
+@app.context_processor
+def inject_dcat_catalog():
+    """
+    Used to advertise the DCAT catalogue in the pages' head and on the about page,
+    with the name of the profile it follows
+    """
+    profile = catalog_profile_name(app)
+    return dict(dcat_catalog_enabled=profile is not None, dcat_catalog_profile=profile)
+
 
 __all__ = [controllers, assets, app, all_handlers, celery_app]
 

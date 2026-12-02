@@ -26,6 +26,7 @@ Entry points for CLI operations:
    - indexer commit: triggers a solr commit
    - import entities: import entities into solr
    - export entities: export entities to a target connector
+   - export validate dcat-ap-lu: validate the DCAT-AP-LU records of the datasets
 
 """
 
@@ -264,6 +265,45 @@ def register_cli(app: Flask):
 
     def register_exporter_commands():
         exporter_cli = AppGroup("export")
+
+        def validate_dcat_ap_lu():
+            from datacatalog.exporter.dcat_ap_lu_exporter import DCATAPLUExporter
+            from datacatalog.exporter.dcat_ap_lu_validation import (
+                report_lines,
+                validate_datasets,
+            )
+            from datacatalog.models.dataset import Dataset
+
+            if not DCATAPLUExporter.is_configured(app):
+                click.echo(
+                    "The EXPORT_DCAT_AP_LU_* settings are incomplete, "
+                    "no record can be built.",
+                    err=True,
+                )
+                exit(1)
+            exporter = DCATAPLUExporter()
+            # the records link to the dataset pages, built from SERVER_NAME
+            with app.test_request_context():
+                validations = validate_datasets(Dataset.query.all(), exporter)
+            for line in report_lines(validations, exporter.profile_name):
+                click.echo(line)
+            if not all(validation.conforms for validation in validations):
+                exit(1)
+
+        validators = {"dcat-ap-lu": validate_dcat_ap_lu}
+
+        @exporter_cli.command("validate")
+        @click.argument("model_name", type=click.Choice(sorted(validators)))
+        def validate(model_name):
+            """
+            Validate the records of every dataset exported in the model
+            model_name and print a report. Exits with 1 when a record does not
+            conform.
+
+            dcat-ap-lu: the record of every open access dataset is checked
+            against the profile's SHACL shapes.
+            """
+            validators[model_name]()
 
         @exporter_cli.command("entities")
         @click.argument("connector_name")

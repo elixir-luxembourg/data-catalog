@@ -26,10 +26,12 @@ import os
 from typing import Type
 
 import flask.wrappers
-from flask import url_for, render_template, make_response
+from flask import url_for, render_template, make_response, request
 
 from solrorm import SolrEntity
 from .. import app
+from ..exporter.export_models import enabled_export_models
+from ..urls import base_url
 
 __author__ = "Abetare Shabani"
 
@@ -69,6 +71,37 @@ def generate_robots() -> flask.wrappers.Response:
     return response
 
 
+@app.route("/llms.txt", methods=["GET"])
+def generate_llms_txt() -> flask.wrappers.Response:
+    """
+    Generates llms.txt (https://llmstxt.org), a short markdown description of the
+    catalogue and its URL patterns, meant for language models and agents.
+    The llms.txt template can be overridden by plugins.
+    @return: flask.wrappers.Response
+    """
+    scheme = app.config.get("SCHEME", request.scheme)
+    entities = [
+        {"name": entity_name, "plural_name": entity_class.plural_name()}
+        for entity_name, entity_class in app.config["entities"].items()
+    ]
+
+    def absolute_url(endpoint: str, **values) -> str:
+        return url_for(endpoint, _external=True, _scheme=scheme, **values)
+
+    llms_txt = render_template(
+        "llms.txt",
+        entities=entities,
+        default_entity=app.config.get("DEFAULT_ENTITY", "dataset"),
+        absolute_url=absolute_url,
+        base_url=base_url(),
+        sitemap=absolute_url("static", filename="public/sitemap.xml"),
+        export_models=enabled_export_models(app),
+    )
+    response = make_response(llms_txt)
+    response.headers["Content-type"] = "text/plain; charset=utf-8"
+    return response
+
+
 def generate_sitemap() -> str:
     """
     Generate dynamically a sitemap for all the url that have GET as their method and
@@ -77,17 +110,34 @@ def generate_sitemap() -> str:
     lastmod included on dynamic content such as studies, project, and dataset.
     @return: str
     """
-    host_base = app.config["BASE_URL"]
+    # paths are built relative (_external=False): outside a request, url_for makes
+    # absolute URLs from SERVER_NAME, and the host would appear twice
+    host_base = base_url()
 
     # Static routes with static content
     static_urls = list()
     # Dynamic routes with dynamic content
     dynamic_urls = list()
-    black_listed_urls = ["/user", "pyoidc", "static", "autocomplete", "/r/"]
+    # only pages meant for search engines are listed: no JSON API, no metadata
+    # downloads, no forms, nothing that robots.txt disallows
+    blocked_urls = [
+        "/user",
+        "pyoidc",
+        "static",
+        "autocomplete",
+        "/r/",
+        "/login",
+        "/logout",
+        "/search",
+        "/api/",
+        "/export",
+        "/request_access",
+        "/dcat",
+    ]
     for rule in app.url_map.iter_rules():
         _url = str(rule)
-        # avoid all rules that are part of the black_listed_urls
-        if all(x not in _url for x in black_listed_urls):
+        # avoid all rules that are part of the blocked_urls
+        if all(x not in _url for x in blocked_urls):
             # list all url that have GET as their method with no arguments
             # these urls are counted as static urls where their body does not change
 
@@ -163,7 +213,11 @@ def get_single_arg_url(rule, entity_class: Type[SolrEntity], host_base: str) -> 
     dynamic_urls = list()
     _url = ""
     if "entity_name" in rule.arguments:
-        _url = url_for(rule.endpoint, entity_name=entity_class.__name__.lower())
+        _url = url_for(
+            rule.endpoint,
+            entity_name=entity_class.__name__.lower(),
+            _external=False,
+        )
     url = {
         "loc": f"{host_base}{_url}",
     }
@@ -174,7 +228,7 @@ def get_single_arg_url(rule, entity_class: Type[SolrEntity], host_base: str) -> 
 def get_multi_arg_url(rule, entity_class: Type[SolrEntity], host_base: str) -> list:
     """
     Returns all the urls which contain dynamic content and
-    include more than one argument
+    include more than one argument, leaving out deprecated entities
     @param rule: the current url the search is being performed on
     @param entity_class: type of entity - study, dataset, project...
     @param host_base: origin url
@@ -183,12 +237,16 @@ def get_multi_arg_url(rule, entity_class: Type[SolrEntity], host_base: str) -> l
     entities = entity_class.query.all()
     dynamic_urls = list()
     for entity in entities:
+        # deprecated datasets are kept out of search engines
+        if getattr(entity, "deprecated", None) == "Deprecated":
+            continue
         _url_ = ""
         if "entity_name" and "entity_id" in rule.arguments:
             _url_ = url_for(
                 rule.endpoint,
                 entity_name=entity_class.__name__.lower(),
                 entity_id=entity.id,
+                _external=False,
             )
         date = entity.modified
         url = {

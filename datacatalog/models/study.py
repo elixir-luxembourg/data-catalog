@@ -36,6 +36,7 @@ from solrorm import (
     SolrTextField,
 )
 from . import EntityWithSlugs
+from . import json_ld
 
 logger = logging.getLogger(__name__)
 
@@ -52,6 +53,8 @@ class Study(SolrEntity, EntityWithSlugs):
     # bmi_range = SolrField("bmi_range", indexed=False)
 
     id = SolrField("id")
+    # indexed so that a search on a former id finds the entity
+    former_ids = SolrField("former_ids", multivalued=True)
     cohort_characteristics = SolrField("cohort_characteristics", multivalued=True)
 
     cohorts_description = SolrField("cohorts_description")
@@ -65,12 +68,12 @@ class Study(SolrEntity, EntityWithSlugs):
     datasets_metadata = SolrField("datasets_metadata", multivalued=True)
     projects_metadata = SolrField("projects_metadata", multivalued=True)
 
+    acronym = SolrField("acronym")
     description = SolrTextField("description")
     disease = SolrField("disease", multivalued=True)
     informed_consent = SolrBooleanField("informed_consent")
     multi_center_study = SolrBooleanField("multi_center_study")
     organisms = SolrField("organisms", multivalued=True)
-    primary_purpose = SolrField("primary_purpose")
     samples_source = SolrField("samples_source", multivalued=True)
     samples_type = SolrField("samples_type", multivalued=True)
     size = SolrIntField("size")
@@ -91,15 +94,11 @@ class Study(SolrEntity, EntityWithSlugs):
 
     def get_author(self):
         for dataset in self.datasets_entities:
-            if dataset.dataset_contact:
+            contact_name = dataset.access_request_contact()["name"]
+            if contact_name:
                 return {
                     "type": "Person",
-                    "name": dataset.dataset_contact,
-                }
-            elif dataset.dataset_owner:
-                return {
-                    "type": "Organisation",
-                    "name": dataset.dataset_owner,
+                    "name": contact_name,
                 }
 
         parent = self.project_entity
@@ -142,6 +141,46 @@ class Study(SolrEntity, EntityWithSlugs):
         )
 
         return related
+
+    def to_json_ld(self) -> dict:
+        """
+        Bioschemas Study (https://bioschemas.org/profiles/Study), serialised in the
+        study page. Only the properties the study has values for are included.
+        @return: JSON-LD as a dict
+        """
+        url = json_ld.entity_url("study", self.id)
+        author = self.get_author()
+        project = self.project_entity
+        return json_ld.without_empty_values(
+            {
+                "@context": json_ld.SCHEMA_CONTEXT,
+                "@type": "Study",
+                "@id": url,
+                json_ld.CONFORMS_TO: json_ld.conforms_to(
+                    "https://bioschemas.org/profiles/Study/0.2-DRAFT"
+                ),
+                "name": self.title,
+                "alternateName": self.acronym
+                if self.acronym and self.acronym != self.title
+                else None,
+                "description": self.description,
+                "identifier": json_ld.identifier(self.id, self.former_ids),
+                "url": url,
+                "author": {"@type": author["type"], "name": author["name"]}
+                if author
+                else None,
+                "datePublished": json_ld.iso_date(self.get_published_date()),
+                "studyDomain": self.types[0] if self.types else None,
+                "keywords": json_ld.flatten_keywords(self.get_keywords()),
+                "isPartOf": json_ld.entity_url("project", project.id)
+                if project
+                else None,
+                "relatedStudy": [
+                    {"@type": "Study", "@id": related_url}
+                    for related_url in self.get_related_studies_urls()
+                ],
+            }
+        )
 
     @classmethod
     def plural_name(cls) -> str:
