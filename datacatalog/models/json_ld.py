@@ -29,6 +29,7 @@ from typing import Any, Iterable, List, Optional
 from flask import url_for
 
 from .. import app
+from ..urls import base_url
 
 SCHEMA_CONTEXT = "https://schema.org"
 CONFORMS_TO = "http://purl.org/dc/terms/conformsTo"
@@ -54,7 +55,7 @@ def data_catalog() -> dict:
     return {
         "@type": "DataCatalog",
         "name": app.config.get("TITLE", "Data Catalogue"),
-        "url": app.config.get("BASE_URL") or url_for("home", _external=True),
+        "url": base_url(),
     }
 
 

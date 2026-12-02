@@ -31,6 +31,7 @@ from flask import url_for, render_template, make_response, request
 from solrorm import SolrEntity
 from .. import app
 from ..exporter.export_models import enabled_export_models
+from ..urls import base_url
 
 __author__ = "Abetare Shabani"
 
@@ -92,7 +93,7 @@ def generate_llms_txt() -> flask.wrappers.Response:
         entities=entities,
         default_entity=app.config.get("DEFAULT_ENTITY", "dataset"),
         absolute_url=absolute_url,
-        base_url=(app.config.get("BASE_URL") or absolute_url("home")).rstrip("/"),
+        base_url=base_url(),
         sitemap=absolute_url("static", filename="public/sitemap.xml"),
         export_models=enabled_export_models(app),
     )
@@ -109,7 +110,9 @@ def generate_sitemap() -> str:
     lastmod included on dynamic content such as studies, project, and dataset.
     @return: str
     """
-    host_base = app.config["BASE_URL"]
+    # paths are built relative (_external=False): outside a request, url_for makes
+    # absolute URLs from SERVER_NAME, and the host would appear twice
+    host_base = base_url()
 
     # Static routes with static content
     static_urls = list()
@@ -210,7 +213,11 @@ def get_single_arg_url(rule, entity_class: Type[SolrEntity], host_base: str) -> 
     dynamic_urls = list()
     _url = ""
     if "entity_name" in rule.arguments:
-        _url = url_for(rule.endpoint, entity_name=entity_class.__name__.lower())
+        _url = url_for(
+            rule.endpoint,
+            entity_name=entity_class.__name__.lower(),
+            _external=False,
+        )
     url = {
         "loc": f"{host_base}{_url}",
     }
@@ -239,6 +246,7 @@ def get_multi_arg_url(rule, entity_class: Type[SolrEntity], host_base: str) -> l
                 rule.endpoint,
                 entity_name=entity_class.__name__.lower(),
                 entity_id=entity.id,
+                _external=False,
             )
         date = entity.modified
         url = {
