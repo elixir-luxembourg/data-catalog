@@ -315,6 +315,10 @@ class TestWebControllers(BaseTest):
         self.solr_orm.commit()
         plugin_templates = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, plugin_templates)
+        with open(path.join(plugin_templates, "dataset_extra_header.html"), "w") as f:
+            f.write(
+                '<div id="plugin-header">{{ dataset.file_formats | join(",") }}</div>'
+            )
         with open(path.join(plugin_templates, "dataset_extra_glance.html"), "w") as f:
             f.write("<div><dt>Plugin glance</dt><dd>{{ dataset.title }}</dd></div>")
         with open(path.join(plugin_templates, "dataset_extra_panels.html"), "w") as f:
@@ -342,6 +346,9 @@ class TestWebControllers(BaseTest):
             "<dt>Plugin glance</dt><dd>Dataset with plugin partials</dd>", html
         )
         self.assertIn("&amp;disease=</dd>", html)
+        # the plugin header content ends the header
+        self.assertIn('<div id="plugin-header">CSV</div>', html)
+        self.assertLess(html.index('id="plugin-header"'), html.index("</header>"))
         # the plugin panel comes after "Technical information" and before "Creators"
         self.assertLess(
             html.index('id="technical-fields"'), html.index('id="plugin-panel-fields"')

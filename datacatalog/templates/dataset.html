@@ -81,6 +81,9 @@
         {{ macros.split_labels(dataset.tags) }}
       </div>
     {% endif %}
+
+    {# extension point: a plugin can add content at the end of the header, e.g. key figures #}
+    {% include 'dataset_extra_header.html' ignore missing %}
     </header>
 
     <aside class="order-2 space-y-6 lg:order-none lg:col-start-1 lg:row-span-2 lg:row-start-1">
