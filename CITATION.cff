@@ -4,6 +4,8 @@ title: "Data Catalog"
 type: software
 repository-code: "https://github.com/elixir-luxembourg/data-catalog"
 license: AGPL-3.0
+version: 3.0.0
+date-released: "2026-12-02"
 authors:
   - family-names: "Cheikh"
     given-names: "Moustapha"
