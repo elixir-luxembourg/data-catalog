@@ -616,6 +616,141 @@ class TestWebControllers(BaseTest):
         response = self.client.get(f"/e/dataset/{dataset.id}")
         self.assertNotIn('name="robots"', response.text)
 
+    def _get_json_ld(self, url, json_ld_type):
+        """Parses every JSON-LD script of a page and returns the one of the given @type."""
+        with self.client as client:
+            response = client.get(url)
+        self.assertEqual(response.status_code, 200)
+        scripts = re.findall(
+            r'<script type="application/ld\+json">(.*?)</script>',
+            response.data.decode("utf-8"),
+            re.S,
+        )
+        json_lds = [json.loads(script) for script in scripts]
+        return next(item for item in json_lds if item.get("@type") == json_ld_type)
+
+    def test_dataset_json_ld(self):
+        # issue #104: the JSON-LD was built by hand in Jinja, the title was HTML-escaped
+        # and put in "description", and keywords were a JSON array wrapped in quotes.
+        dataset = Dataset('Mice & "men" <study>')
+        dataset.description = 'A "real" description & more'
+        dataset.version = "1.2"
+        dataset.data_types = ["RNA-seq"]
+        dataset.dataset_contacts = [
+            {"name": "Jane Doe", "affiliation": "LCSB", "email": "jane@example.org"},
+            {"name": "John Roe", "affiliation": None, "email": None},
+        ]
+        dataset.save()
+        self.solr_orm.commit()
+        url = url_for("entity_details", entity_name="dataset", entity_id=dataset.id)
+        json_ld = self._get_json_ld(url, "Dataset")
+        self.assertEqual('Mice & "men" <study>', json_ld["name"])
+        self.assertEqual('A "real" description & more', json_ld["description"])
+        self.assertEqual(dataset.id, json_ld["identifier"])
+        self.assertTrue(json_ld["url"].endswith(url))
+        self.assertEqual("1.2", json_ld["version"])
+        self.assertEqual(["RNA-seq"], json_ld["measurementTechnique"])
+        self.assertIn("RNA-seq", json_ld["keywords"])
+        self.assertIn("license", json_ld)
+        self.assertEqual("DataCatalog", json_ld["includedInDataCatalog"]["@type"])
+        self.assertEqual(
+            [
+                {
+                    "@type": "Person",
+                    "name": "Jane Doe",
+                    "affiliation": {"@type": "Organization", "name": "LCSB"},
+                    "email": "jane@example.org",
+                },
+                {"@type": "Person", "name": "John Roe"},
+            ],
+            json_ld["creator"],
+        )
+
+    def test_dataset_json_ld_without_description(self):
+        dataset = Dataset("Dataset without description")
+        dataset.save()
+        self.solr_orm.commit()
+        url = url_for("entity_details", entity_name="dataset", entity_id=dataset.id)
+        json_ld = self._get_json_ld(url, "Dataset")
+        self.assertEqual("Dataset without description", json_ld["name"])
+        self.assertNotEqual(json_ld["name"], json_ld["description"])
+        self.assertIn("Dataset without description", json_ld["description"])
+        self.assertNotIn("version", json_ld)
+
+    def test_study_json_ld(self):
+        study = Study('Study "quoted" & co')
+        study.acronym = "SQC"
+        study.description = "Study description"
+        study.save()
+        self.solr_orm.commit()
+        url = url_for("entity_details", entity_name="study", entity_id=study.id)
+        json_ld = self._get_json_ld(url, "Study")
+        self.assertEqual('Study "quoted" & co', json_ld["name"])
+        self.assertEqual("SQC", json_ld["alternateName"])
+        self.assertEqual("Study description", json_ld["description"])
+        self.assertEqual(study.id, json_ld["identifier"])
+
+    def test_json_ld_identifier_lists_former_ids(self):
+        study = Study("Study with a former id")
+        study.former_ids = ["former-study-id-104"]
+        study.save()
+        self.solr_orm.commit()
+        url = url_for("entity_details", entity_name="study", entity_id=study.id)
+        json_ld = self._get_json_ld(url, "Study")
+        self.assertEqual([study.id, "former-study-id-104"], json_ld["identifier"])
+
+    def test_project_json_ld(self):
+        project = Project('Project "quoted" & co')
+        project.project_name = "PQC"
+        project.funded_by = "IMI1 - Call 8 (Grant number 115582)"
+        project.keywords = ["asthma", "COPD"]
+        project.save()
+        self.solr_orm.commit()
+        url = url_for("entity_details", entity_name="project", entity_id=project.id)
+        json_ld = self._get_json_ld(url, "Project")
+        self.assertEqual('Project "quoted" & co', json_ld["name"])
+        self.assertEqual("PQC", json_ld["alternateName"])
+        self.assertEqual(["asthma", "COPD"], json_ld["keywords"])
+        self.assertEqual(
+            {
+                "@type": "Grant",
+                "identifier": "115582",
+                "funder": {"@type": "Organization", "name": "IMI1 - Call 8"},
+            },
+            json_ld["funding"],
+        )
+        self.assertNotIn("sameAs", json_ld)
+
+    def test_project_json_ld_funding_shapes(self):
+        cases = {
+            "IMI1 - Call 8 (Grant number 115582)": {
+                "@type": "Grant",
+                "identifier": "115582",
+                "funder": {"@type": "Organization", "name": "IMI1 - Call 8"},
+            },
+            "FNR (Grant number NCER-PD)": {
+                "@type": "Grant",
+                "identifier": "NCER-PD",
+                "funder": {"@type": "Organization", "name": "FNR"},
+            },
+            "Horizon 2020 (Grant 1234)": {
+                "@type": "Grant",
+                "identifier": "1234",
+                "funder": {"@type": "Organization", "name": "Horizon 2020"},
+            },
+            # an empty grant number must not turn the word "number" into the identifier
+            "IMI2 (Grant number )": {
+                "@type": "Grant",
+                "funder": {"@type": "Organization", "name": "IMI2"},
+            },
+            "Some funder": {"@type": "Grant", "name": "Some funder"},
+        }
+        for funded_by, expected in cases.items():
+            with self.subTest(funded_by=funded_by):
+                project = Project("Funded project")
+                project.funded_by = funded_by
+                self.assertEqual(expected, project.get_json_ld_funding())
+
     def test_get_entity(self):
         datasets = list(Dataset.query.all())
         if len(datasets) > 0:

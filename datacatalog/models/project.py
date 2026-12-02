@@ -26,8 +26,10 @@
 """
 
 import logging
+import re
 
 from . import EntityWithSlugs
+from . import json_ld
 from .contact import Contact
 from solrorm import (
     SolrAutomaticQuery,
@@ -40,6 +42,11 @@ from solrorm import (
 )
 
 logger = logging.getLogger(__name__)
+
+# e.g. "IMI1 - Call 8 (Grant number 115582)"; the grant number can be empty
+FUNDED_BY_PATTERN = re.compile(
+    r"^(?P<funder>.*?)\s*\(Grant(?:\s+number\b)?\s*(?P<identifier>[^)]*)\)\s*$"
+)
 
 
 class Project(SolrEntity, EntityWithSlugs):
@@ -97,6 +104,53 @@ class Project(SolrEntity, EntityWithSlugs):
         """
         super().__init__(entity_id)
         self.title = title
+
+    def get_json_ld_funding(self):
+        """
+        schema.org Grant built from the funded_by text
+        ("<funder> (Grant number <identifier>)"), or None.
+        """
+        if not self.funded_by:
+            return None
+        match = FUNDED_BY_PATTERN.match(self.funded_by)
+        if not match:
+            return {"@type": "Grant", "name": self.funded_by}
+        grant = {
+            "@type": "Grant",
+            "funder": {"@type": "Organization", "name": match.group("funder")},
+        }
+        identifier = match.group("identifier").strip()
+        if identifier:
+            grant["identifier"] = identifier
+        return grant
+
+    def to_json_ld(self) -> dict:
+        """
+        schema.org Project, serialised in the project page.
+        Only the properties the project has values for are included.
+        @return: JSON-LD as a dict
+        """
+        url = json_ld.entity_url("project", self.id)
+        return json_ld.without_empty_values(
+            {
+                "@context": json_ld.SCHEMA_CONTEXT,
+                "@type": "Project",
+                "@id": url,
+                json_ld.CONFORMS_TO: json_ld.conforms_to("https://schema.org/Project"),
+                "name": self.title,
+                "description": self.description,
+                "alternateName": self.project_name
+                if self.project_name != self.title
+                else None,
+                "identifier": json_ld.identifier(self.id, self.former_ids),
+                "url": url,
+                "sameAs": self.website,
+                "keywords": json_ld.flatten_keywords([self.keywords]),
+                "foundingDate": json_ld.iso_date(self.start_date),
+                "dissolutionDate": json_ld.iso_date(self.end_date),
+                "funding": self.get_json_ld_funding(),
+            }
+        )
 
     def to_api_dict(self):
         default = super().to_api_dict()

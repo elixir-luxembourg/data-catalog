@@ -9,56 +9,7 @@
 
 {% block jsonld %}
 {{ super() }}
-<script type="application/ld+json">
-    {
-      "@context": "http://schema.org",
-      "@id": "{{ request.url }}",
-      "@type": "Dataset",
-      "http://purl.org/dc/terms/conformsTo": {
-        "@id": "https://bioschemas.org/profiles/Dataset/0.5-DRAFT",
-        "@type": "CreativeWork"
-      },
-      "description": "{{ dataset.title }}",
-      "identifier": [
-        {
-          "@id": "{{ dataset.id }}",
-          "@type": "PropertyValue"
-        }
-      ],
-      "includedInDataCatalog": [
-        {
-          "@context": "http://schema.org",
-          "@type": "DataCatalog",
-          "name": "{{ config.get('TITLE', 'Data Catalogue') }}",
-          "url": "{{ config.get('BASE_URL') }}"
-        }
-      ],
-      {% if dataset.data_types %}
-        "measurementTechnique": [
-            {%- for t in dataset.data_types %}
-                "{{ t }}"{{ ", " if not loop.last }}
-            {%- endfor %}
-            ],
-      {% endif %}
-      "keywords":"{{ dataset.get_keywords() | render_keywords | safe }}",
-      "name": "{{ dataset.title }}",
-      "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
-      {% if dataset.dataset_link_href -%}
-        "distribution": {
-            "@id": "{{ dataset.dataset_link_href }}",
-            "@type": "DataDownload"
-        },
-      {% endif %}
-      "version": "{{ dataset.version }}",
-    {% if dataset.dataset_created %}
-          "dateCreated": "{{ dataset.dataset_created | date }}",
-    {% endif %}
-    {% if dataset.dataset_modified %}
-          "dateModified": "{{ dataset.dataset_modified | date }}",
-    {% endif %}
-      "url": "{{ request.url }}"
-    }
-</script>
+<script type="application/ld+json">{{ dataset.to_json_ld() | tojson }}</script>
 {% endblock %}
 
 {% block title %}Dataset - {{ dataset.title }}{% endblock %}

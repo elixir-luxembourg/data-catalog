@@ -26,10 +26,11 @@ import os
 from typing import Type
 
 import flask.wrappers
-from flask import url_for, render_template, make_response
+from flask import url_for, render_template, make_response, request
 
 from solrorm import SolrEntity
 from .. import app
+from ..exporter.export_models import enabled_export_models
 
 __author__ = "Abetare Shabani"
 
@@ -66,6 +67,37 @@ def generate_robots() -> flask.wrappers.Response:
     )
     response = make_response(robots_template)
     response.headers["Content-type"] = "text/plain"
+    return response
+
+
+@app.route("/llms.txt", methods=["GET"])
+def generate_llms_txt() -> flask.wrappers.Response:
+    """
+    Generates llms.txt (https://llmstxt.org), a short markdown description of the
+    catalogue and its URL patterns, meant for language models and agents.
+    The llms.txt template can be overridden by plugins.
+    @return: flask.wrappers.Response
+    """
+    scheme = app.config.get("SCHEME", request.scheme)
+    entities = [
+        {"name": entity_name, "plural_name": entity_class.plural_name()}
+        for entity_name, entity_class in app.config["entities"].items()
+    ]
+
+    def absolute_url(endpoint: str, **values) -> str:
+        return url_for(endpoint, _external=True, _scheme=scheme, **values)
+
+    llms_txt = render_template(
+        "llms.txt",
+        entities=entities,
+        default_entity=app.config.get("DEFAULT_ENTITY", "dataset"),
+        absolute_url=absolute_url,
+        base_url=(app.config.get("BASE_URL") or absolute_url("home")).rstrip("/"),
+        sitemap=absolute_url("static", filename="public/sitemap.xml"),
+        export_models=enabled_export_models(app),
+    )
+    response = make_response(llms_txt)
+    response.headers["Content-type"] = "text/plain; charset=utf-8"
     return response
 
 

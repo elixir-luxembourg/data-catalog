@@ -24,17 +24,15 @@ Loads configuration and creates the Flask application
 
 import logging
 import os
-import json
 from collections import defaultdict
 from datetime import datetime
 from importlib import import_module
 from logging.config import dictConfig
-from typing import Optional, List
+from typing import Optional
 
 import jinja2
 import ldap
 
-from solrorm import SolrField
 from flask import Flask, request, redirect, url_for
 from flask_assets import Environment
 from flask_caching import Cache
@@ -323,21 +321,6 @@ def _jinja2_filter_use_conditions(form):
     for condition_type in result:
         icons[condition_type] = mapping_icons.get(condition_type)
     return result, icons
-
-
-@app.template_filter("render_keywords")
-def _jinja_2_filter_render_keywords(keywords: List["SolrField"]) -> str:
-    entries = [
-        ", ".join(entry) if isinstance(entry, list) else entry
-        for entry in keywords
-        if entry
-    ]
-    return json.dumps(
-        [
-            {"@type": "DefinedTerm", "@id": "", "name": f"{keyword}"}
-            for keyword in entries
-        ]
-    )
 
 
 @app.template_filter("dt")
