@@ -4,43 +4,7 @@
 
 {% block jsonld %}
 {{ super() }}
-<script type="application/ld+json">
-    {
-      "@context": "http://schema.org",
-      "@id": "{{ request.url }}",
-      "@type": "Project",
-      "http://purl.org/dc/terms/conformsTo": {
-            "@id": "https://schema.org/Project",
-            "@type": "CreativeWork"
-        },
-      "name": "{{ project.title }}",
-      "description": "{{ project.description }}",
-      "alternateName": "{{ project.project_name }}",
-      "identifier": {
-          "@type": "PropertyValue",
-          "@id": "{{ project.id }}"
-        },
-      "sameAs": "{{ project.website }}",
-      "keywords": [
-        {% for keyword in project.keywords or [] -%}{"@type":  "DefinedTerm", "@id": "", "name": "{{ keyword }}"}{{ ", " if not loop.last }}
-        {%- endfor %}],
-      "url": "{{ request.url }}",
-      "foundingDate": "{{ project.start_date }}",
-      {%- if project.funded_by %}
-        {%- set g_index = project.funded_by.find('(Grant') - 1 %}
-        "funding": {
-            "@type": "Grant",
-            "identifier": "{{ project.funded_by.split()[-1][:-1] }}",
-            "funder": {
-                "@type": "Organization",
-                "name": "{{ project.funded_by[:g_index] }}"
-            }
-        }
-      {% else %}
-        "funding": {}
-      {%- endif %}
-    }
-</script>
+<script type="application/ld+json">{{ project.to_json_ld() | tojson }}</script>
 {% endblock %}
 
 {% block title %}Project - {{ project.title }}{% endblock %}

@@ -36,6 +36,7 @@ from solrorm import (
     SolrTextField,
 )
 from . import EntityWithSlugs
+from . import json_ld
 
 logger = logging.getLogger(__name__)
 
@@ -140,6 +141,46 @@ class Study(SolrEntity, EntityWithSlugs):
         )
 
         return related
+
+    def to_json_ld(self) -> dict:
+        """
+        Bioschemas Study (https://bioschemas.org/profiles/Study), serialised in the
+        study page. Only the properties the study has values for are included.
+        @return: JSON-LD as a dict
+        """
+        url = json_ld.entity_url("study", self.id)
+        author = self.get_author()
+        project = self.project_entity
+        return json_ld.without_empty_values(
+            {
+                "@context": json_ld.SCHEMA_CONTEXT,
+                "@type": "Study",
+                "@id": url,
+                json_ld.CONFORMS_TO: json_ld.conforms_to(
+                    "https://bioschemas.org/profiles/Study/0.2-DRAFT"
+                ),
+                "name": self.title,
+                "alternateName": self.acronym
+                if self.acronym and self.acronym != self.title
+                else None,
+                "description": self.description,
+                "identifier": json_ld.identifier(self.id, self.former_ids),
+                "url": url,
+                "author": {"@type": author["type"], "name": author["name"]}
+                if author
+                else None,
+                "datePublished": json_ld.iso_date(self.get_published_date()),
+                "studyDomain": self.types[0] if self.types else None,
+                "keywords": json_ld.flatten_keywords(self.get_keywords()),
+                "isPartOf": json_ld.entity_url("project", project.id)
+                if project
+                else None,
+                "relatedStudy": [
+                    {"@type": "Study", "@id": related_url}
+                    for related_url in self.get_related_studies_urls()
+                ],
+            }
+        )
 
     @classmethod
     def plural_name(cls) -> str:

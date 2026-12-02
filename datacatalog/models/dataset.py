@@ -28,6 +28,7 @@ from collections import defaultdict
 from dataclasses import dataclass, field, InitVar
 
 from . import EntityWithSlugs
+from . import json_ld
 from .. import app, DEFAULT_USE_CONDITIONS_ICONS
 from solrorm import (
     SolrAutomaticQuery,
@@ -211,6 +212,88 @@ class Dataset(SolrEntity, EntityWithSlugs):
         if self.study_entity:
             keywords.append(self.study_entity.samples_type)
         return keywords
+
+    def to_json_ld(self) -> dict:
+        """
+        schema.org Dataset following the Bioschemas Dataset profile
+        (https://bioschemas.org/profiles/Dataset), serialised in the dataset page.
+        Only the properties the dataset has values for are included.
+        @return: JSON-LD as a dict
+        """
+        url = json_ld.entity_url("dataset", self.id)
+        study = self.study_entity
+        project = study.project_entity if study else self.project_entity
+        creators = [
+            json_ld.without_empty_values(
+                {
+                    "@type": "Person",
+                    "name": contact.get("name"),
+                    "affiliation": {
+                        "@type": "Organization",
+                        "name": contact["affiliation"],
+                    }
+                    if contact.get("affiliation")
+                    else None,
+                    "email": contact.get("email"),
+                }
+            )
+            for contact in self.contact_persons
+            if contact.get("name")
+        ]
+        distribution = None
+        if self.dataset_link_href:
+            distribution = json_ld.without_empty_values(
+                {
+                    "@type": "DataDownload",
+                    "url": self.dataset_link_href,
+                    "name": self.dataset_link_label,
+                }
+            )
+        is_part_of = [
+            json_ld.entity_url(entity_name, entity.id)
+            for entity_name, entity in (("study", study), ("project", project))
+            if entity
+        ]
+        return json_ld.without_empty_values(
+            {
+                "@context": json_ld.SCHEMA_CONTEXT,
+                "@type": "Dataset",
+                "@id": url,
+                json_ld.CONFORMS_TO: json_ld.conforms_to(
+                    "https://bioschemas.org/profiles/Dataset/1.0-RELEASE"
+                ),
+                "name": self.title,
+                "description": self.description
+                or self._default_json_ld_description(study, project),
+                "identifier": json_ld.identifier(self.id, self.former_ids),
+                "url": url,
+                "keywords": json_ld.flatten_keywords(self.get_keywords()),
+                "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+                "includedInDataCatalog": json_ld.data_catalog(),
+                "creator": creators,
+                "measurementTechnique": self.data_types,
+                "version": self.version,
+                "dateCreated": json_ld.iso_date(self.dataset_created),
+                "dateModified": json_ld.iso_date(self.dataset_modified),
+                "datePublished": json_ld.iso_date(self.released_on),
+                "conditionsOfAccess": ", ".join(self.use_conditions_class_label or []),
+                "distribution": distribution,
+                "isPartOf": is_part_of,
+            }
+        )
+
+    def _default_json_ld_description(self, study, project) -> str:
+        """
+        Factual description used when the dataset has none, as the Bioschemas profile
+        requires one.
+        """
+        description = f"Dataset {self.title}"
+        if study and study.title:
+            description += f" from the study {study.title}"
+        if project and project.title:
+            description += f" of the project {project.title}"
+        catalog_title = app.config.get("TITLE", "Data Catalogue")
+        return f"{description}, described in the {catalog_title}."
 
 
 @dataclass

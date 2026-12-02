@@ -1,0 +1,37 @@
+{%- set title = config.get('TITLE', 'Data Catalogue') -%}
+# {{ title }}
+
+{% block summary -%}
+> The {{ title }} is a catalogue of metadata about biomedical research {% for entity in entities %}{{ entity.plural_name }}{{ ", " if not loop.last }}{% endfor %}. It describes what the data is about, how it was produced and how to request access to it. The data itself is not hosted here: only its metadata.
+{%- endblock %}
+
+{% block details -%}
+All pages listed below are read-only and can be fetched with a plain HTTP GET. Every entity has a stable identifier `<id>`; entity types are {% for entity in entities %}`{{ entity.name }}`{{ ", " if not loop.last }}{% endfor %}. Entity pages embed schema.org / Bioschemas JSON-LD in a `<script type="application/ld+json">` tag.
+{%- endblock %}
+
+## Browse and search
+{% block search %}
+- [Search]({{ absolute_url('search') }}): full-text search over {{ default_entity }} records, e.g. `{{ absolute_url('search') }}?query=diabetes`. A query that is an entity's identifier, or one of its former identifiers, lists that entity first. Add `page=<n>` to paginate; facet filters are passed as `<field>=<value>` query parameters.
+{%- for entity in entities %}
+- [{{ entity.plural_name | capitalize }}]({{ absolute_url('entities_search', entity_name=entity.name) }}): search page for {{ entity.plural_name }}, accepts the same `query` and `page` parameters.
+{%- endfor %}
+{%- endblock %}
+
+## Entity pages
+{% block entity_pages %}
+- `{{ base_url }}/e/<entity>/<id>`: HTML details page of an entity, where `<entity>` is one of {% for entity in entities %}`{{ entity.name }}`{{ ", " if not loop.last }}{% endfor %}. It includes the schema.org JSON-LD description.
+- `{{ base_url }}/e/<entity>/<id>/export?model=<model>&format=<format>`: metadata of an entity as a file in one of these models (the first format is the default):
+{%- for model in export_models %}
+  - `{{ model.name }}`: [{{ model.label }}]({{ model.specification_url }}), for {% for name in model.entity_names %}`{{ name }}`{{ ", " if not loop.last }}{% endfor %}{{ " (open access datasets only)" if model.name.startswith("dcat") }}; formats {% for f in model.formats %}`{{ f.name }}`{{ ", " if not loop.last }}{% endfor %}.
+{%- endfor %}
+{%- if dcat_catalog_enabled %}
+- [{{ dcat_catalog_profile }} catalogue]({{ absolute_url('dcat_catalog') }}): every open access dataset in one [{{ dcat_catalog_profile }}]({{ 'https://mindig_lu.gitlab.io/DCAT-AP-LU/' if dcat_catalog_profile == 'DCAT-AP-LU' else 'https://semiceu.github.io/DCAT-AP/' }}) document, for open data portals; `format=turtle` (default), `jsonld` or `rdfxml`.
+{%- endif %}
+{%- endblock %}
+
+## Optional
+{% block optional %}
+- [About]({{ absolute_url('about') }}): background of the catalogue.
+- [Help]({{ absolute_url('help') }}): how to use the catalogue and request access to data.
+- [Sitemap]({{ sitemap }}): every public page of the catalogue.
+{%- endblock %}
