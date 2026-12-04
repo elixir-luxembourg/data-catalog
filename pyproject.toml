@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=61.2"]
+requires = ["setuptools>=62.3"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -8,12 +8,10 @@ version = "3.0.0"
 authors = [{ name = "Valentin Grouès", email = "valentin.groues@uni.lu" }]
 description = "A tool for advertising bio-medical projects and their associated datasets."
 keywords = ["data catalog", "lcsb"]
-requires-python = ">=3.10"
+requires-python = ">=3.12,<3.13"
 classifiers = [
     "Development Status :: 2 - Pre-Alpha",
     "Natural Language :: English",
-    "Programming Language :: Python :: 3.10",
-    "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
 ]
 dependencies = [
@@ -61,15 +59,18 @@ Homepage = "https://git-r3lab.uni.lu/core-services/data-catalog"
 # (public, Apache-2.0). Pinned to a tag for reproducibility. For local
 # co-development, override with an editable path:
 #   solrorm = { path = "../solrorm", editable = true }
+# Pinned to the commit of tag v0.2.0 (a tag can be moved, a commit cannot).
+# To move it, set rev to the new commit, then: uv lock --upgrade-package solrorm
 [tool.uv.sources]
-solrorm = { git = "https://github.com/elixir-luxembourg/solrorm.git", tag = "v0.2.0" }
+solrorm = { git = "https://github.com/elixir-luxembourg/solrorm.git", rev = "682590a2777a885f98e68951f6a0d02c530ef087" }
 
 [dependency-groups]
 dev = [
-    "ruff",
-    "ty",
+    { include-group = "test" },
+    "ruff==0.15.11",
+    "ty==0.0.32",
 ]
-testing = [
+test = [
     "coverage==7.13.5",
     "pytest==9.0.3",
     "pytest-cov==7.1.0",
@@ -86,19 +87,25 @@ include-package-data = true
 exclude = ["contrib", "docs", "tests"]
 namespaces = false
 
+# Files the package reads at runtime: templates, static assets served by Flask
+# (sources of the Flask-Assets bundles included) and the SHACL shapes.
 [tool.setuptools.package-data]
-datacatalog = ["datacatalog/resources/*"]
+datacatalog = [
+    "templates/**/*",
+    "static/css/*",
+    "static/js/**/*",
+    "static/public/**/*",
+    "static/vendor/lucide/*",
+    "static/vendor/tailwindcss/*",
+    "exporter/shapes/*.ttl",
+]
 
 [tool.ruff]
 line-length = 88
-target-version = "py310"
 
 [tool.ruff.lint]
 select = ["E", "F", "W"]
 ignore = ["E203", "E501", "E721"]
-
-[tool.ty.environment]
-python-version = "3.12"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

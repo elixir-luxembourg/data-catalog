@@ -41,7 +41,7 @@ Local installation of development environment and procedure for docker version a
 
 ### Requirements
 
-Python ≥ 3.10
+Python 3.12 (pinned in `.python-version`)
 [uv](https://docs.astral.sh/uv/) ≥ 0.8
 Solr ≥ 8.2  
 npm ≥ 7.5.6
@@ -354,7 +354,7 @@ runnning). Then, simply use:
 
 ## Development
 
-Install all dependencies (runtime + dev + testing) with:
+Install all dependencies (runtime, plus the `dev` group, which includes the `test` group) with:
 
 ```
 uv sync --all-groups
