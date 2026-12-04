@@ -19,10 +19,12 @@
 import json
 import os
 import tempfile
+from datetime import datetime
 
 from datacatalog import app
 from datacatalog.connector.dats_connector import DATSConnector
 from datacatalog.exporter.dats_exporter import DATSExporter
+from datacatalog.exporter.export_models import EXPORT_MODELS
 from datacatalog.importer.entities_importer import EntitiesImporter
 from datacatalog.models.dataset import Dataset
 from datacatalog.models.project import Project
@@ -270,6 +272,37 @@ class TestDATSExporter(BaseTest):
                     f"{base_folder}/{dats_exporter.get_entity_filename(project)}"
                 )
             )
+
+    def test_render_dats_writes_dates_as_iso_strings(self):
+        dataset = Dataset("Dataset with dates", "dataset-with-dates")
+        dataset.dataset_created = datetime(2020, 1, 2, 3, 4, 5)
+        dataset.dataset_modified = datetime(2021, 6, 7, 8, 9, 10)
+        dataset.save()
+        study = Study("Study with a dated dataset", "study-with-dates")
+        study.datasets = [dataset.id]
+        study.save()
+        project = Project("Project with dates", "project-with-dates")
+        project.start_date = datetime(2019, 1, 1)
+        project.end_date = datetime(2022, 12, 31)
+        project.studies = [study.id]
+        project.save()
+        app.config["_solr_orm"].commit()
+
+        exported_dataset = Dataset.query.get("dataset-with-dates")
+        rendered = EXPORT_MODELS["dats"].render(exported_dataset, "json")
+        dats_entity = json.loads(rendered)
+
+        self.assertEqual("2019-01-01T00:00:00", dats_entity["startDate"]["date"])
+        self.assertEqual("2022-12-31T00:00:00", dats_entity["endDate"]["date"])
+        dataset_dates = [
+            asset
+            for study_asset in dats_entity["projectAssets"]
+            for asset in study_asset["output"]
+        ][0]["distributions"][0]["dates"]
+        self.assertEqual(
+            ["2020-01-02T03:04:05", "2021-06-07T08:09:10"],
+            [entry["date"] for entry in dataset_dates],
+        )
 
     def tearDown(self):
         app.config["_solr_orm"].delete(query="*:*")

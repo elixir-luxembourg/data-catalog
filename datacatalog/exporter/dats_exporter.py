@@ -26,7 +26,8 @@ Module containing the DATSExporter class
 """
 
 import logging
-from typing import Dict
+from datetime import date
+from typing import Dict, Union
 
 from ..models.dataset import Dataset
 from ..models.project import Project
@@ -37,6 +38,13 @@ __author__ = "Nirmeen Sallam, Abetare Shabani"
 from solrorm import SolrEntity
 
 logger = logging.getLogger(__name__)
+
+
+def iso_date_string(value: Union[date, str]) -> str:
+    """ISO 8601 string of a date or date-time; a string is returned as it is."""
+    if isinstance(value, date):
+        return value.isoformat()
+    return value
 
 
 w3id_base_url = "https://w3id.org/dats/context/sdo/"
@@ -209,7 +217,7 @@ class DATSExporter:
             metadata["startDate"] = {
                 "@type": "Date",
                 "@context": w3id_base_url + "date_info_sdo_context.jsonld",
-                "date": project.start_date,
+                "date": iso_date_string(project.start_date),
                 "type": {
                     "value": "start date",
                     "valueIRI": "http://semanticscience.org/resource/SIO_000031",
@@ -220,7 +228,7 @@ class DATSExporter:
             metadata["endDate"] = {
                 "@type": "Date",
                 "@context": w3id_base_url + "date_info_sdo_context.jsonld",
-                "date": project.end_date,
+                "date": iso_date_string(project.end_date),
                 "type": {
                     "value": "end date",
                     "valueIRI": "http://semanticscience.org/resource/SIO_000036",
@@ -605,7 +613,7 @@ class DATSExporter:
             template["distributions"][0]["dates"] = []
             if dataset.dataset_created:
                 temp = {
-                    "date": dataset.dataset_created,
+                    "date": iso_date_string(dataset.dataset_created),
                     "@type": "Date",
                     "@context": w3id_base_url + "date_info_sdo_context.jsonld",
                     "type": {
@@ -617,7 +625,7 @@ class DATSExporter:
                 template["distributions"][0]["dates"].append(temp)
             if dataset.dataset_modified:
                 temp = {
-                    "date": dataset.dataset_modified,
+                    "date": iso_date_string(dataset.dataset_modified),
                     "@type": "Date",
                     "@context": w3id_base_url + "date_info_sdo_context.jsonld",
                     "type": {
