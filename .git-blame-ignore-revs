@@ -1,0 +1,7 @@
+# Formatting and lint-fix commits that change no behaviour, skipped by git blame.
+# GitHub reads this file; locally: git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# ruff: sort imports (I)
+87d81012af63b8a595b4d2de4307d2a318902c10
+# ruff: pyupgrade rules for Python 3.12 (UP)
+1ce873d8f5a73e053023de6274a9b7d166cd3db0
