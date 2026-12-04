@@ -102,8 +102,10 @@ def split_entities(
         if not project.description:
             project.description = LOREM
         if not project.keywords:
+            # filler keywords for generated demonstration records, not a secret
             project.keywords = [
-                random.choice(random_words) for _ in range(random.randint(1, 4))
+                random.choice(random_words)  # noqa: S311
+                for _ in range(random.randint(1, 4))  # noqa: S311
             ]
         if not project.start_date:
             project.start_date = datetime.date(datetime.now())

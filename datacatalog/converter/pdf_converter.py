@@ -30,8 +30,10 @@ def docx_to_pdf(data: bytes) -> bytes:
         docx_path.write_bytes(data)
 
         try:
-            result = subprocess.run(
-                [
+            # fixed arguments and a temporary file path; libreoffice is looked up on
+            # PATH as it is installed by the system's package manager
+            result = subprocess.run(  # noqa: S603
+                [  # noqa: S607
                     "libreoffice",
                     "--headless",
                     "--convert-to",

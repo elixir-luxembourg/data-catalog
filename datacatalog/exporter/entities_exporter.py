@@ -37,7 +37,8 @@ class EntitiesExporter:
         """
         self.connectors = connectors
         for connector in connectors:
-            assert isinstance(connector, ExportEntitiesConnector)
+            if not isinstance(connector, ExportEntitiesConnector):
+                raise TypeError(f"{connector!r} is not an ExportEntitiesConnector")
 
     def export_all(self, entities) -> None:
         """

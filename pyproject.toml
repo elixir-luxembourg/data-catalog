@@ -104,11 +104,17 @@ datacatalog = [
 line-length = 88
 
 [tool.ruff.lint]
-select = ["E", "F", "W", "I", "B", "UP"]
+# Not selected: D (docstrings, a campaign of its own) and PT (the suite is
+# unittest.TestCase style, which PT does not fit).
+select = ["E", "F", "W", "I", "B", "UP", "S"]
 
 [tool.ruff.lint.pycodestyle]
 # The formatter wraps at 88; E501 only flags lines it cannot wrap (long strings, URLs).
 max-line-length = 120
+
+[tool.ruff.lint.per-file-ignores]
+# Tests check with assert, log in with made-up passwords and draw random test data.
+"tests/**" = ["S101", "S105", "S311"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

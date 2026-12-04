@@ -78,9 +78,9 @@ class TestModels(BaseTest):
         )
         self.assertIn(
             "dataset_test",
-            requests.get(self.solr_orm.indexer_schema.url + "/fields").content.decode(
-                "utf-8"
-            ),
+            requests.get(
+                self.solr_orm.indexer_schema.url + "/fields", timeout=10
+            ).content.decode("utf-8"),
         )
         self.solr_orm.indexer_schema.delete_field("dataset_test")
         self.solr_orm.commit()
@@ -95,7 +95,7 @@ class TestModels(BaseTest):
         self.assertIn(
             "text_en",
             requests.get(
-                self.solr_orm.indexer_schema.url + "/fields/dataset_test"
+                self.solr_orm.indexer_schema.url + "/fields/dataset_test", timeout=10
             ).content.decode("utf-8"),
         )
         self.solr_orm.indexer_schema.delete_field("dataset_test")
@@ -107,7 +107,7 @@ class TestModels(BaseTest):
         )
         self.solr_orm.indexer_schema.delete_field("dataset_test")
         class_attributes = requests.get(
-            self.solr_orm.indexer_schema.url + "/fields"
+            self.solr_orm.indexer_schema.url + "/fields", timeout=10
         ).content.decode("utf-8")
         self.assertNotIn("dataset_test", class_attributes)
         self.solr_orm.commit()

@@ -39,6 +39,7 @@ logger = logging.getLogger(__name__)
 
 class WebdavFileStorageConnector(FileStorageConnector):
     FOLDER_CHECK_TIMEOUT = 1
+    LIST_TIMEOUT = 30
 
     def list_files(self, folder: str) -> list | None:
         """
@@ -47,7 +48,9 @@ class WebdavFileStorageConnector(FileStorageConnector):
         Parameters:
             folder: The folder to list files from. (default: folder from
         """
-        response = requests.request("PROPFIND", folder, headers={"Depth": "1"})
+        response = requests.request(
+            "PROPFIND", folder, headers={"Depth": "1"}, timeout=self.LIST_TIMEOUT
+        )
 
         if response.ok:
             return self.parse_webdav_response(response.content, folder)
@@ -89,7 +92,9 @@ class WebdavFileStorageConnector(FileStorageConnector):
                 - last_modified: The date of last modification (python datetime)
                 - format: a string giving the format of the file
         """
-        tree = ElementTree.fromstring(xml_response)
+        # the response comes from the WebDAV server set in the settings, and expat
+        # (2.4.1 and later) refuses entity expansion attacks
+        tree = ElementTree.fromstring(xml_response)  # noqa: S314
         file_list = []
         for response_tag in tree.iter("{DAV:}response"):
             href = response_tag.find("{DAV:}href")

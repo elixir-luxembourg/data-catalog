@@ -30,6 +30,9 @@ SKEW = 2  # for token verification, allow a short time difference with the OIDC 
 
 
 class PyOIDCAuthentication(RemoteAuthentication):
+    # seconds to wait for the identity provider's userinfo and token endpoints
+    REQUEST_TIMEOUT = 10
+
     def __init__(
         self, base_url, client_id: str, client_secret: str, idp_url: str
     ) -> None:
@@ -174,6 +177,7 @@ class PyOIDCAuthentication(RemoteAuthentication):
                 "GET",
                 self.oidc_client.userinfo_endpoint,
                 headers={"Authorization": f"Bearer {access_token}"},
+                timeout=self.REQUEST_TIMEOUT,
             )
             if not user_response.ok:
                 logger.error("error retrieving userinfo: %s", user_response.text)
@@ -209,7 +213,10 @@ class PyOIDCAuthentication(RemoteAuthentication):
         logger.debug("getting access token")
         auth_header = self.get_authentication_headers()
         token_request = requests.post(
-            self.oidc_client.token_endpoint, data=request_params, headers=auth_header
+            self.oidc_client.token_endpoint,
+            data=request_params,
+            headers=auth_header,
+            timeout=self.REQUEST_TIMEOUT,
         )
         if not token_request.ok:
             error_description = (

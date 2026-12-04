@@ -44,7 +44,8 @@ class EntitiesImporter:
         """
         self.connectors = connectors
         for connector in connectors:
-            assert isinstance(connector, ImportEntitiesConnector)
+            if not isinstance(connector, ImportEntitiesConnector):
+                raise TypeError(f"{connector!r} is not an ImportEntitiesConnector")
 
     def import_all(self) -> None:
         """

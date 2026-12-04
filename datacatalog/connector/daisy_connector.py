@@ -68,6 +68,9 @@ class DaisyConnector(ImportEntitiesConnector):
     Import entities from DAISY API
     """
 
+    # seconds to wait for the API, which returns every project in one response
+    API_TIMEOUT = 300
+
     def __init__(
         self, daisy_url: str, entity_class: type[SolrEntity], verify_ssl: bool = True
     ) -> None:
@@ -247,7 +250,9 @@ class DaisyConnector(ImportEntitiesConnector):
             yield project
 
         logger.info("Calling daisy API")
-        response = requests.get(self.daisy_url, verify=self.verify_ssl)
+        response = requests.get(
+            self.daisy_url, verify=self.verify_ssl, timeout=self.API_TIMEOUT
+        )
         response_json = response.json()
         logger.info("Success")
         items = response_json["items"]

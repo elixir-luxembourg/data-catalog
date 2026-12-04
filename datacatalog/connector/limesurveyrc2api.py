@@ -58,6 +58,9 @@ class LimeSurveyRemoteControl2API:
 
 
 class _Utils:
+    # seconds to wait for the API, whose response exports can be large
+    REQUEST_TIMEOUT = 300
+
     def __init__(self, lime_survey_api):
         self.api = lime_survey_api
 
@@ -84,7 +87,9 @@ class _Utils:
             headers = self.api.headers
         return_value = None
         try:
-            response = requests.post(url, headers=headers, data=data)
+            response = requests.post(
+                url, headers=headers, data=data, timeout=self.REQUEST_TIMEOUT
+            )
             if len(response.content) > 0:
                 return_value = response.json()
         except requests.ConnectionError:

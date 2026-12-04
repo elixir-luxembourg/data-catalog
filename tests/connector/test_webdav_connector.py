@@ -193,7 +193,7 @@ class TestWebdavConnector(BaseTest):
         connector = WebdavFileStorageConnector()
         connector.list_files(url)
         self.assertIn(
-            mock.call("PROPFIND", url, headers={"Depth": "1"}),
+            mock.call("PROPFIND", url, headers={"Depth": "1"}, timeout=30),
             mock_req.call_args_list,
         )
 
