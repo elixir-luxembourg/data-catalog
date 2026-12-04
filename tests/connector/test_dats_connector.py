@@ -19,6 +19,7 @@ import json
 import os
 
 from datacatalog.connector.dats_connector import DATSConnector, check_skip
+from datacatalog.exceptions import SkipStudyException
 from tests.base_test import BaseTest, get_resource_path
 
 __author__ = "Danielle Welter"
@@ -154,3 +155,18 @@ class TestDatsStudyNameAndAcronym(BaseTest):
         )
         self.assertEqual("A long descriptive study name", study.title)
         self.assertEqual("ALDSN", study.acronym)
+
+
+class TestDatsSkippedProjectStudies(BaseTest):
+    def test_skipped_project_without_identifier_skips_its_studies(self):
+        connector = DATSConnector(get_resource_path("imi_projects_test"), Study)
+        project_metadata = {
+            "extraProperties": [
+                {"category": "skipImport", "values": [{"value": "skip"}]}
+            ],
+            "projectAssets": [
+                {"@type": "Study", "identifier": {"identifier": "study-1"}}
+            ],
+        }
+        with self.assertRaises(SkipStudyException):
+            list(connector.build_all_entities_for_dict(project_metadata, "file.json"))

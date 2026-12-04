@@ -661,12 +661,12 @@ class DATSConnector(ImportEntitiesConnector):
                         project_id = data["identifier"]["identifier"]
                         if not project_id:
                             raise ValueError("Project entity has no identifier")
-                    except KeyError | ValueError:
+                    except (KeyError, ValueError) as error:
                         logger.warning(
                             "Skipped project but no project identifier found, skipping studies from %s",
                             filename,
                         )
-                        raise SkipStudyException()
+                        raise SkipStudyException() from error
                 for study_metadata in data["projectAssets"]:
                     if study_metadata["@type"] == "Study":
                         new_study = Study()
