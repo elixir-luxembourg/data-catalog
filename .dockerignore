@@ -1,18 +1,37 @@
-.git/*
-.idea/*
-plugins/*
-.cache
-.DS_Store
+# Version control and editors
 .git
-.eggs
 .gitlab
 .gitlab-ci.yml
+.github
 .idea
-.pytest_cache
+**/.DS_Store
+
+# Local environments, caches and build output
 .venv
-__pycache__
-*.egg-info
-DS_Store
-.DS_Store
+.cache
+.uv-cache
+.eggs
+**/*.egg-info
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
+**/.mypy_cache
+**/node_modules
+cache/
+
+# Local configuration and secrets: the image uses settings.py.template
+.env
+datacatalog/settings.py
+
+# Test and coverage reports, logs
+.coverage*
+coverage.xml
+report*.xml
+**/*.log
+**/*.log.*
+
+# Plugins are installed separately; Docker files are not needed inside the image
+plugins/
 Dockerfile
-docker-compose.yaml
+docker-compose.yml
+.dockerignore

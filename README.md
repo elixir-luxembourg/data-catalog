@@ -349,8 +349,11 @@ runnning). Then, simply use:
 
 ```
 (local) $ docker build . -t "data-catalog"
-(local) $ docker run --name data-catalog --entrypoint "gunicorn" -p 5000:5000 -t data-catalog -t 600 -w 2 datacatalog:app --bind 0.0.0.0:5000
+(local) $ docker run --name data-catalog -p 5023:5023 data-catalog
 ```
+
+The image runs gunicorn on port 5023 (2 workers, 600 s timeout); pass another command after the image name to change
+it.
 
 ## Development
 
