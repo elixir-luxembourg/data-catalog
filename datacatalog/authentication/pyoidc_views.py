@@ -31,7 +31,7 @@ def authz():
             raise AuthenticationException(error, 400)
     except ResponseError as e:
         logger.error("authentication error", exc_info=e)
-        raise AuthenticationException(f"{e}", 400)
+        raise AuthenticationException(f"{e}", 400) from e
     code = auth_response["code"]
 
     if auth_response.get("state") != session.get("state", "undefined"):
@@ -49,7 +49,7 @@ def authz():
         token_response = auth.get_token(args)
     except MessageException as e:
         logger.warning("invalid token", exc_info=e)
-        raise AuthenticationException("invalid token", 400)
+        raise AuthenticationException("invalid token", 400) from e
     if isinstance(token_response, ErrorResponse):
         error = f"{token_response['error']} - {token_response['error_description']}"
         logger.error(error)

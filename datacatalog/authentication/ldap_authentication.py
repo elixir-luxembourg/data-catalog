@@ -71,8 +71,8 @@ class LDAPUserPasswordAuthentication(UserPasswordAuthentication):
             member_list.append(attributes.get("mail"))
             member_list.append(attributes.get("displayName"))
             return member_list
-        except ldap.SERVER_DOWN:
-            raise AuthenticationException("LDAP server could not be reached")
+        except ldap.SERVER_DOWN as error:
+            raise AuthenticationException("LDAP server could not be reached") from error
 
     def authenticate_user(self, username: str, password: str) -> Tuple[bool, List[str]]:
         """
@@ -108,15 +108,15 @@ class LDAPUserPasswordAuthentication(UserPasswordAuthentication):
                 else:
                     logger.info("user not in group")
                     raise AuthenticationException("User not authorized")
-            except IndexError:
+            except IndexError as error:
                 logger.info("user not authorized")
-                raise AuthenticationException("User not authorized")
-        except ldap.INVALID_CREDENTIALS:
+                raise AuthenticationException("User not authorized") from error
+        except ldap.INVALID_CREDENTIALS as error:
             logger.info("invalid credentials")
-            raise AuthenticationException("Invalid Credentials")
-        except ldap.SERVER_DOWN:
+            raise AuthenticationException("Invalid Credentials") from error
+        except ldap.SERVER_DOWN as error:
             logger.error("cannot reach ldap server")
-            raise AuthenticationException("LDAP server could not be reached")
+            raise AuthenticationException("LDAP server could not be reached") from error
 
     def get_ldap_connection(self) -> LDAPObject:
         """
@@ -150,7 +150,7 @@ class LDAPUserPasswordAuthentication(UserPasswordAuthentication):
         if not result:
             # return None if user not found
             return None
-        for dn, attributes_ad in result:
+        for _dn, attributes_ad in result:
             for attribute_ad, attribute_ad_value in attributes_ad.items():
                 if attribute_ad in attributes and attribute_ad_value:
                     results[attribute_ad] = attribute_ad_value[0].lower().decode("UTF8")
@@ -171,7 +171,7 @@ class LDAPUserPasswordAuthentication(UserPasswordAuthentication):
             dn, ldap.SCOPE_BASE, "(&(objectClass=person)(uid={}))".format(uid)
         )
         if result:
-            for dn, attrb in result:
+            for _dn, attrb in result:
                 if "mail" in attrb and attrb["mail"]:
                     email = attrb["mail"][0].lower()
                     break
@@ -191,7 +191,7 @@ class LDAPUserPasswordAuthentication(UserPasswordAuthentication):
             dn, ldap.SCOPE_SUBTREE, "(&(objectClass=person)(uid={}))".format(uid)
         )
         if result:
-            for dn, attrb in result:
+            for _dn, attrb in result:
                 if "displayName" in attrb and attrb["displayName"]:
                     displayname = attrb["displayName"][0]
                     break

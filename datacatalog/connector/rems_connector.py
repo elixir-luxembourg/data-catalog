@@ -135,10 +135,7 @@ class RemsConnector(ExportEntitiesConnector):
                 items = self.rems_client.get_catalogue_items(resource=res_id)
                 item_updated = False
                 for item in items:
-                    if (
-                        item.form_id == getattr(entity, "form_id")
-                        and item.wfid == self.wfid
-                    ):
+                    if item.form_id == entity.form_id and item.wfid == self.wfid:
                         logger.debug("updating title and infourl")
                         self.rems_client.edit_catalogue_items(item.id, localizations)
                         item_updated = True
@@ -219,7 +216,7 @@ class RemsConnector(ExportEntitiesConnector):
         try:
             self.rems_client.close_application(application_id)
         except requests.exceptions.HTTPError as e:
-            raise CouldNotCloseApplicationException(e)
+            raise CouldNotCloseApplicationException(e) from e
 
     def my_applications(self):
         logger.debug(

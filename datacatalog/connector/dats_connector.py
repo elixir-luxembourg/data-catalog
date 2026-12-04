@@ -160,8 +160,8 @@ class DATSConnector(ImportEntitiesConnector):
 
         if "projectLeads" in metadata and len(metadata["projectLeads"]) > 0:
             project.contacts = []
-            for count, value in enumerate(metadata["projectLeads"]):
-                if metadata["projectLeads"][count]:
+            for project_lead in metadata["projectLeads"]:
+                if project_lead:
                     (
                         email,
                         first_name,
@@ -171,7 +171,6 @@ class DATSConnector(ImportEntitiesConnector):
                         full_name,
                     ) = (None, None, None, None, None, None)
                     roles = []
-                    project_lead = metadata["projectLeads"][count]
                     if "firstName" in project_lead and project_lead["firstName"]:
                         first_name = project_lead["firstName"]
                     if "lastName" in project_lead and project_lead["lastName"]:

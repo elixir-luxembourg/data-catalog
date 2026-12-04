@@ -287,7 +287,7 @@ class RemsAccessHandler(AccessHandler):
                     },
                 ),
             )
-        setattr(FormClass, "submit", SubmitField("Send"))
+        FormClass.submit = SubmitField("Send")
         return FormClass() if form_data is None else FormClass(formdata=form_data)
 
     @staticmethod

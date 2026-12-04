@@ -43,8 +43,10 @@ __author__ = "Valentin Grouès"
 logger = logging.getLogger(__name__)
 
 
-class EntitiesConnector(metaclass=ABCMeta):
-    pass
+class EntitiesConnector:
+    """
+    Common base of the import and export connectors
+    """
 
 
 class ExportEntitiesConnector(EntitiesConnector, metaclass=ABCMeta):

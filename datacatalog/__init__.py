@@ -196,7 +196,7 @@ def get_downloads_handler():
 
             lft.login(lft_config["USERNAME"], lft_config["PASSWORD"])
         except Exception as e:
-            raise DownloadsHandlerLinksException(e)
+            raise DownloadsHandlerLinksException(e) from e
         logger.info("logged in")
         return LFTStorageHandler(
             lft, lft_config["NAMESPACE"], lft_config["LINKS_BASE_URL"]
@@ -226,7 +226,7 @@ def create_application() -> Flask:
     plugin = new_app.config.get("PLUGIN")
     if plugin:
         plugin_settings = __import__(f"{plugin}.settings", fromlist=["PluginConfig"])
-        plugin_settings_class = getattr(plugin_settings, "PluginConfig")
+        plugin_settings_class = plugin_settings.PluginConfig
         new_app.config.from_object(plugin_settings_class)
     # make sure main settings have priority over plugin settings
     new_app.config.from_object(config_object)
@@ -474,7 +474,7 @@ for controllers_extra_string in controllers_extra_strings:
 excel_exporter_strings = app.config.get("EXCEL_EXPORTER")
 if excel_exporter_strings:
     exporter_module = __import__(excel_exporter_strings, fromlist=["ExcelExporter"])
-    app.excel_exporter = getattr(exporter_module, "ExcelExporter")
+    app.excel_exporter = exporter_module.ExcelExporter
 
 if __name__ == "__main__":
     app.run()

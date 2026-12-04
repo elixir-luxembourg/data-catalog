@@ -55,7 +55,7 @@ class LFTStorageHandler(DownloadHandler):
             )
             raise DownloadsHandlerLinksException(
                 "An error occurred while retrieving the download links"
-            )
+            ) from e
         results = []
         for link in links:
             link_dict = link.to_dict()
@@ -84,4 +84,4 @@ class LFTStorageHandler(DownloadHandler):
             )
             raise DownloadsHandlerLinksException(
                 "An error occurred while creating a download link"
-            )
+            ) from e

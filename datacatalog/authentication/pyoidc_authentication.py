@@ -194,7 +194,7 @@ class PyOIDCAuthentication(RemoteAuthentication):
             logger.error("could not retrieve user info, will logout user")
             logger.error(e)
             logout_user()
-            raise AuthenticationException("could not retrieve user info")
+            raise AuthenticationException("could not retrieve user info") from e
 
     def validate_user(self, user):
         return True

@@ -25,7 +25,6 @@ Module containing the EntitiesExporter class
 """
 
 import logging
-from abc import ABCMeta
 from typing import List
 
 from ..connector.entities_connector import ExportEntitiesConnector
@@ -33,7 +32,7 @@ from ..connector.entities_connector import ExportEntitiesConnector
 logger = logging.getLogger(__name__)
 
 
-class EntitiesExporter(metaclass=ABCMeta):
+class EntitiesExporter:
     def __init__(self, connectors: List[ExportEntitiesConnector]) -> None:
         """
         Initialize the entities export with a list of connectors

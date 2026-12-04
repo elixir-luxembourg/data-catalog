@@ -100,7 +100,7 @@ def attach_request_pdf(
                 self.max_retries,
                 exc_info=True,
             )
-            raise self.retry(exc=exc, countdown=5)
+            raise self.retry(exc=exc, countdown=5) from exc
 
         logger.exception(
             "Request PDF generation failed for application %s after %s retries",

@@ -43,11 +43,11 @@ def docx_to_pdf(data: bytes) -> bytes:
                 capture_output=True,
                 timeout=60,
             )
-        except FileNotFoundError:
+        except FileNotFoundError as error:
             raise RuntimeError(
                 "LibreOffice is not installed. "
                 "Install libreoffice-writer to enable DOCX-to-PDF conversion."
-            )
+            ) from error
 
         if result.returncode != 0:
             raise RuntimeError(f"DOCX conversion failed: {result.stderr.decode()}")

@@ -85,9 +85,9 @@ class RemoteAuthentication(Authentication, metaclass=ABCMeta):
         pass
 
 
-class UserPasswordAuthentication(metaclass=ABCMeta):
+class UserPasswordAuthentication(Authentication, metaclass=ABCMeta):
     """
-    Abstract class specifying methods to implement to authenticate users
+    Abstract class specifying methods to implement to authenticate users with a username and a password
     Is used for login process
     """
 
@@ -97,4 +97,6 @@ class UserPasswordAuthentication(metaclass=ABCMeta):
         return False
 
     def refresh_user(self, user):
-        pass
+        """
+        Users logged in with a password have no token to refresh
+        """

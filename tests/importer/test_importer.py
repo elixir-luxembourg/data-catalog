@@ -84,11 +84,11 @@ class TestSolrORM(BaseTest):
                 q="type:" + entity_name, rows=1000000
             )
             for result in results:
-                for attribute_name, field in entity_class._solr_fields.items():
+                for field in entity_class._solr_fields.values():
                     solr_value = result.get(entity_name + "_" + field.name, None)
                     if solr_value is not None and isinstance(field, SolrJsonField):
                         if field.model:
-                            for count, value in enumerate(solr_value):
+                            for value in solr_value:
                                 data = json.loads(value)
                                 self.assertIsInstance(
                                     field.model.from_json(data), field.model
@@ -109,8 +109,7 @@ class TestSolrORM(BaseTest):
                     if isinstance(field, SolrJsonField):
                         if field.model:
                             if attribute_value is not None:
-                                for count, value in enumerate(attribute_value):
-                                    print(value, " ATTRIBUTE VALUE ")
+                                for value in attribute_value:
                                     self.assertIsInstance(value, field.model)
 
     def tearDown(self):
