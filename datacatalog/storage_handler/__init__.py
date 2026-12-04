@@ -1,4 +1,3 @@
-#  coding=utf-8
 #   DataCatalog
 #   Copyright (C) 2020  University of Luxembourg
 #
@@ -14,8 +13,6 @@
 #
 #   You should have received a copy of the GNU Affero General Public License
 #   along with this program.  If not, see <https://www.gnu.org/licenses/>.
-from typing import List
-
 from .. import app
 from .lft_handler import LFTStorageHandler
 from .link_handler import LinkStorageHandler
@@ -24,7 +21,7 @@ all_handlers = [LFTStorageHandler, LinkStorageHandler]
 
 
 @app.template_filter("storage_templates")
-def _jinja2_filter_storage(storages) -> List[str]:
+def _jinja2_filter_storage(storages) -> list[str]:
     templates = []
     for storage in storages:
         for handler in all_handlers:

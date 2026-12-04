@@ -1,5 +1,3 @@
-# coding=utf-8
-
 #  DataCatalog
 #  Copyright (C) 2020  University of Luxembourg
 #
@@ -29,7 +27,7 @@ import json
 import logging
 import os
 import re
-from typing import Dict, Generator, Type
+from collections.abc import Generator
 
 from dateutil import parser
 from jsonpath_ng import parse
@@ -51,7 +49,7 @@ logger = logging.getLogger(__name__)
 HOSTED_AT_INSTITUTION = app.config.get("HOSTED_STRING", "hosted")
 
 
-def check_skip(metadata: Dict) -> bool:
+def check_skip(metadata: dict) -> bool:
     """
     Check if entity is marked as skipped in the metadata
     """
@@ -74,7 +72,7 @@ class DATSConnector(ImportEntitiesConnector):
     Import entities directly from a DATS JSON file
     """
 
-    def __init__(self, json_folder_path: str, entity_class: Type[SolrEntity]) -> None:
+    def __init__(self, json_folder_path: str, entity_class: type[SolrEntity]) -> None:
         """
         Initialize a DATSConnector instance configuring the json folder path and the entity class
         The build_all_entities methods will then create instances of entity_class from the json folder json_folder_path

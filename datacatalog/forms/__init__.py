@@ -1,5 +1,3 @@
-# coding=utf-8
-
 #  DataCatalog
 #  Copyright (C) 2020  University of Luxembourg
 #
@@ -53,7 +51,7 @@ class SeparatorText(Field):
     widget = EmptyWidget()
 
     def __init__(self, label=None, validators=None, **kwargs):
-        super(SeparatorText, self).__init__(label, validators, **kwargs)
+        super().__init__(label, validators, **kwargs)
 
 
 def is_safe_url(target_url: str) -> bool:

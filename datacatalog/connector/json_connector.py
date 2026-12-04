@@ -1,5 +1,3 @@
-# coding=utf-8
-
 #  DataCatalog
 #  Copyright (C) 2020  University of Luxembourg
 #
@@ -27,8 +25,8 @@ Module containing the JsonConnector class
 
 import json
 import logging
+from collections.abc import Generator
 from math import isnan
-from typing import Generator, Type
 
 from solrorm import SolrEntity
 
@@ -44,7 +42,7 @@ class JSONConnector(ImportEntitiesConnector):
     Import entities directly from a JSON file
     """
 
-    def __init__(self, json_file_path: str, entity_class: Type[SolrEntity]) -> None:
+    def __init__(self, json_file_path: str, entity_class: type[SolrEntity]) -> None:
         """
         Initialize a JSONConnector instance configuring the json file path and the entity class
         The build_all_entities methods will then create instances of entity_class from the json file json_file_path

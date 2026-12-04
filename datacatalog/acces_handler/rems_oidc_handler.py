@@ -1,4 +1,3 @@
-#  coding=utf-8
 #  DataCatalog
 #  Copyright (C) 2020  University of Luxembourg
 #

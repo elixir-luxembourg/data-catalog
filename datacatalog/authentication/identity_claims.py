@@ -1,5 +1,3 @@
-# coding=utf-8
-
 """
 Reads the claims of the id_token of a logged in user, to show them on the account page.
 """

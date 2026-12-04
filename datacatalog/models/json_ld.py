@@ -23,8 +23,9 @@ representation as a python dict. Templates serialise the dict with the `tojson`
 filter, which always produces valid JSON that is safe inside a <script> tag.
 """
 
+from collections.abc import Iterable
 from datetime import datetime
-from typing import Any, Iterable, List, Optional
+from typing import Any
 
 from flask import url_for
 
@@ -59,7 +60,7 @@ def data_catalog() -> dict:
     }
 
 
-def identifier(entity_id: str, former_ids: Optional[Iterable[str]]) -> Any:
+def identifier(entity_id: str, former_ids: Iterable[str] | None) -> Any:
     """
     The entity's identifier, or a list starting with it followed by its former
     identifiers (a search on a former id finds the entity too).
@@ -72,14 +73,14 @@ def identifier(entity_id: str, former_ids: Optional[Iterable[str]]) -> Any:
     return [entity_id, *former] if former else entity_id
 
 
-def iso_date(value: Optional[datetime]) -> Optional[str]:
+def iso_date(value: datetime | None) -> str | None:
     """ISO 8601 date (YYYY-MM-DD) or None."""
     if not value:
         return None
     return value.strftime("%Y-%m-%d")
 
 
-def flatten_keywords(groups: Iterable[Any]) -> List[str]:
+def flatten_keywords(groups: Iterable[Any]) -> list[str]:
     """
     Flattens a list of keyword groups (lists of strings, strings or None) into a list
     of unique non-empty strings, preserving their order.

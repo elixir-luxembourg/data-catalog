@@ -1,6 +1,6 @@
 import mimetypes
 import os
-from typing import Any, Dict, List, Optional, Union
+from typing import Any
 
 import requests
 from pydantic import BaseModel, Field
@@ -18,12 +18,12 @@ class Workflow(BaseModel):
 
 
 class V2Resource(BaseModel):
-    end: Optional[str] = Field(..., alias="catalogue-item/end")
+    end: str | None = Field(..., alias="catalogue-item/end")
     expired: bool = Field(None, alias="catalogue-item/expired")
     enabled: bool = Field(None, alias="catalogue-item/enabled")
     id: int = Field(None, alias="resource/id")
-    title: Dict[str, str] = Field(..., alias="catalogue-item/title")
-    infourl: Dict[str, str] = Field(..., alias="catalogue-item/infourl")
+    title: dict[str, str] = Field(..., alias="catalogue-item/title")
+    infourl: dict[str, str] = Field(..., alias="catalogue-item/infourl")
     ext_id: str = Field(None, alias="resource/ext-id")
     start: str = Field(None, alias="catalogue-item/start")
     archived: bool = Field(None, alias="catalogue-item/archived")
@@ -34,34 +34,34 @@ class ApplicationAttachment(BaseModel):
     id: int = Field(None, alias="attachment/id")
     filename: str = Field(None, alias="attachment/filename")
     type: str = Field(None, alias="attachment/type")
-    event: Dict[str, Any] = Field(None, alias="attachment/event")
+    event: dict[str, Any] = Field(None, alias="attachment/event")
 
 
 class Application(BaseModel):
     workflow: Workflow = Field(None, alias="application/workflow")
     external_id: str = Field(None, alias="application/external-id")
     first_submitted: str = Field(None, alias="application/first-submitted")
-    blacklist: List[Dict[str, Any]] = Field(None, alias="application/blacklist")
+    blacklist: list[dict[str, Any]] = Field(None, alias="application/blacklist")
     id: int = Field(None, alias="application/id")
     applicant: UserWithAttributes = Field(None, alias="application/applicant")
-    todo: Optional[str] = Field(None, alias="application/todo")
-    members: List[UserWithAttributes] = Field(None, alias="application/members")
-    end: Optional[str] = Field(None, alias="entitlement/end")
-    resources: List[V2Resource] = Field(None, alias="application/resources")
-    accepted_licenses: Dict[str, List[int]] = Field(
+    todo: str | None = Field(None, alias="application/todo")
+    members: list[UserWithAttributes] = Field(None, alias="application/members")
+    end: str | None = Field(None, alias="entitlement/end")
+    resources: list[V2Resource] = Field(None, alias="application/resources")
+    accepted_licenses: dict[str, list[int]] = Field(
         None, alias="application/accepted-licenses"
     )
-    invited_members: List[Dict[str, str]] = Field(
+    invited_members: list[dict[str, str]] = Field(
         None, alias="application/invited-members"
     )
     description: str = Field(None, alias="application/description")
-    generated_external_id: Optional[str] = Field(
+    generated_external_id: str | None = Field(
         None, alias="application/generated-external-id"
     )
-    permissions: List[str] = Field(None, alias="application/permissions")
+    permissions: list[str] = Field(None, alias="application/permissions")
     last_activity: str = Field(None, alias="application/last-activity")
-    roles: List[str] = Field(None, alias="application/roles")
-    attachments: List[ApplicationAttachment] = Field(
+    roles: list[str] = Field(None, alias="application/roles")
+    attachments: list[ApplicationAttachment] = Field(
         None, alias="application/attachments"
     )
     created: str = Field(None, alias="application/created")
@@ -75,44 +75,44 @@ class ApplicationDelete(BaseModel):
 
 class OrganizationOverview(BaseModel):
     id: str = Field(None, alias="organization/id")
-    short_name: Dict[str, str] = Field(None, alias="organization/short-name")
-    name: Dict[str, str] = Field(None, alias="organization/name")
+    short_name: dict[str, str] = Field(None, alias="organization/short-name")
+    name: dict[str, str] = Field(None, alias="organization/name")
 
 
 class CatalogueItem(BaseModel):
     archived: bool
-    localizations: Dict[str, Any]
+    localizations: dict[str, Any]
     resource_id: int = Field(None, alias="resource-id")
     start: str
-    resource_name: Optional[str] = Field(None, alias="resource-name")
-    organization: Dict[str, Any]
+    resource_name: str | None = Field(None, alias="resource-name")
+    organization: dict[str, Any]
     wfid: int
     resid: str
     form_id: int = Field(None, alias="formid")
-    categories: List[Dict[str, Any]] = Field(default_factory=list)
-    workflow_name: Optional[str] = Field(None, alias="workflow-name")
+    categories: list[dict[str, Any]] = Field(default_factory=list)
+    workflow_name: str | None = Field(None, alias="workflow-name")
     id: int
     expired: bool
-    end: Optional[str]
+    end: str | None
     enabled: bool
 
 
 class FormTemplateFieldsOptions(BaseModel):
     key: str
-    label: Dict[str, str]
+    label: dict[str, str]
 
 
 class FormField(BaseModel):
-    fieldtitle: Dict[str, str] = Field(None, alias="field/title")
+    fieldtitle: dict[str, str] = Field(None, alias="field/title")
     fieldtype: str = Field(None, alias="field/type")
     fieldid: str = Field(None, alias="field/id")
     fieldoptional: bool = Field(None, alias="field/optional")
-    fieldmax_length: Optional[int] = Field(None, alias="field/max-length")
-    fieldplaceholder: Optional[Dict[str, str]] = Field(None, alias="field/placeholder")
-    fieldoptions: Optional[List[FormTemplateFieldsOptions]] = Field(
+    fieldmax_length: int | None = Field(None, alias="field/max-length")
+    fieldplaceholder: dict[str, str] | None = Field(None, alias="field/placeholder")
+    fieldoptions: list[FormTemplateFieldsOptions] | None = Field(
         None, alias="field/options"
     )
-    fieldcolumns: Optional[List[Dict[str, Any]]] = Field(None, alias="field/columns")
+    fieldcolumns: list[dict[str, Any]] | None = Field(None, alias="field/columns")
 
 
 class Form(BaseModel):
@@ -120,20 +120,20 @@ class Form(BaseModel):
     internal_name: str = Field(None, alias="form/internal-name")
     title: str = Field(None, alias="form/title")
     organization: OrganizationOverview
-    errors: Optional[Dict[str, Any]] = Field(None, alias="form/errors")
+    errors: dict[str, Any] | None = Field(None, alias="form/errors")
     id: int = Field(None, alias="form/id")
-    external_title: Dict[str, str] = Field(None, alias="form/external-title")
+    external_title: dict[str, str] = Field(None, alias="form/external-title")
     enabled: bool
-    fields: List[FormField] = Field(None, alias="form/fields")
+    fields: list[FormField] = Field(None, alias="form/fields")
 
 
 class CreateApplicationCommand(BaseModel):
-    catalogue_item_ids: List[int] = Field(..., alias="catalogue-item-ids")
+    catalogue_item_ids: list[int] = Field(..., alias="catalogue-item-ids")
 
 
 class CreateApplicationResponse(BaseModel):
     success: bool
-    application_id: Optional[int] = Field(None, alias="application-id")
+    application_id: int | None = Field(None, alias="application-id")
 
     @classmethod
     def model_validate_json(cls, json_data):
@@ -145,24 +145,23 @@ class CreateApplicationResponse(BaseModel):
 class SaveDraftCommandFieldValues(BaseModel):
     form: int
     field: str
-    value: Union[
-        str, List[List[Dict[str, str]]]
-    ]  # A string for most fields, or [[{"column": string, "value": string}]] for table fields
+    # A string for most fields, or [[{"column": string, "value": string}]] for table fields
+    value: str | list[list[dict[str, str]]]
 
 
 class SaveDraftCommand(BaseModel):
     application_id: int = Field(..., alias="application-id")
-    field_values: List[SaveDraftCommandFieldValues] = Field(..., alias="field-values")
+    field_values: list[SaveDraftCommandFieldValues] = Field(..., alias="field-values")
 
 
 class SuccessResponse(BaseModel):
     success: bool
-    errors: Optional[List[Dict[str, Union[str, int]]]] = None
+    errors: list[dict[str, str | int]] | None = None
 
 
 class AcceptLicensesCommand(BaseModel):
     application_id: int = Field(..., alias="application-id")
-    accepted_licenses: List[int] = Field(..., alias="accepted-licenses")
+    accepted_licenses: list[int] = Field(..., alias="accepted-licenses")
 
 
 class OrganizationId(BaseModel):
@@ -175,7 +174,7 @@ class ResourceLicense(BaseModel):
     organization: OrganizationOverview
     enabled: bool
     archived: bool
-    localizations: Dict[str, Any]
+    localizations: dict[str, Any]
 
 
 class Resource(BaseModel):
@@ -184,19 +183,19 @@ class Resource(BaseModel):
     resid: str = Field(..., alias="resid")
     enabled: bool
     archived: bool
-    licenses: List[ResourceLicense]
-    duo: Dict[str, Any] = Field(..., alias="resource/duo")
+    licenses: list[ResourceLicense]
+    duo: dict[str, Any] = Field(..., alias="resource/duo")
 
 
 class CreateResourceCommand(BaseModel):
     organization: OrganizationId
     resid: str
-    licenses: List[int]
+    licenses: list[int]
 
 
 class EditCatalogueItemCommand(BaseModel):
     id: int
-    localizations: Dict[str, Any]
+    localizations: dict[str, Any]
 
 
 class CreateCatalogueItemCommand(BaseModel):
@@ -204,21 +203,21 @@ class CreateCatalogueItemCommand(BaseModel):
     form: int
     wfid: int
     enabled: bool
-    localizations: Dict[str, Any]
+    localizations: dict[str, Any]
     organization: OrganizationId
 
 
 class CreateResponse(BaseModel):
     success: bool
-    id: Optional[int]
+    id: int | None
 
 
 class RemarkCommand(BaseModel):
     """Command to add a remark to a REMS application."""
 
     application_id: int = Field(..., alias="application-id")
-    comment: Optional[str] = None
-    attachments: Optional[List[Dict[str, int]]] = None
+    comment: str | None = None
+    attachments: list[dict[str, int]] | None = None
     public: bool = False
 
 
@@ -276,7 +275,7 @@ class RemsClient:
             response.raise_for_status()
             return response.ok
 
-    def get_my_applications(self) -> List[Application]:
+    def get_my_applications(self) -> list[Application]:
         """GET /api/my-applications"""
         url = f"{self.base_url}/api/my-applications"
         with requests.Session() as session:
@@ -287,7 +286,7 @@ class RemsClient:
             applications = [Application.model_validate(app) for app in response.json()]
             return applications
 
-    def get_applications(self, query: Optional[str] = None) -> List[Application]:
+    def get_applications(self, query: str | None = None) -> list[Application]:
         """GET /api/applications"""
         url = f"{self.base_url}/api/applications"
         with requests.Session() as session:
@@ -325,7 +324,7 @@ class RemsClient:
             response.raise_for_status()
 
     def create_application(
-        self, catalogue_item_ids: List[int]
+        self, catalogue_item_ids: list[int]
     ) -> CreateApplicationResponse:
         """POST /api/applications/create"""
         url = f"{self.base_url}/api/applications/create"
@@ -344,7 +343,7 @@ class RemsClient:
             return create_response
 
     def save_draft(
-        self, application_id: int, field_values: List[Dict[str, Any]]
+        self, application_id: int, field_values: list[dict[str, Any]]
     ) -> SuccessResponse:
         """POST /api/applications/save-draft"""
         url = f"{self.base_url}/api/applications/save-draft"
@@ -363,7 +362,7 @@ class RemsClient:
             return save_response
 
     def accept_licenses(
-        self, application_id: int, accepted_licenses: List[int]
+        self, application_id: int, accepted_licenses: list[int]
     ) -> SuccessResponse:
         """POST /api/applications/accept-licenses"""
         url = f"{self.base_url}/api/applications/accept-licenses"
@@ -406,7 +405,7 @@ class RemsClient:
             catalogue_item = CatalogueItem.model_validate_json(response.text)
             return catalogue_item
 
-    def get_catalogue_items(self, resource: str) -> List[CatalogueItem]:
+    def get_catalogue_items(self, resource: str) -> list[CatalogueItem]:
         """GET /api/catalogue-items"""
         url = f"{self.base_url}/api/catalogue-items"
         with requests.Session() as session:
@@ -480,7 +479,7 @@ class RemsClient:
             form = Form.model_validate_json(response.text)
             return form
 
-    def get_resources(self) -> List[Resource]:
+    def get_resources(self) -> list[Resource]:
         """GET /api/resources/"""
         url = f"{self.base_url}/api/resources"
         with requests.Session() as session:
@@ -503,7 +502,7 @@ class RemsClient:
             return resource
 
     def create_resource(
-        self, organization_id: str, resid: str, license_ids: List[int]
+        self, organization_id: str, resid: str, license_ids: list[int]
     ) -> Resource:
         """POST /api/resources/create"""
         url = f"{self.base_url}/api/resources/create"
@@ -559,8 +558,8 @@ class RemsClient:
     def add_remark(
         self,
         application_id: int,
-        comment: Optional[str] = None,
-        attachments: Optional[List[Dict[str, int]]] = None,
+        comment: str | None = None,
+        attachments: list[dict[str, int]] | None = None,
         public: bool = False,
     ) -> SuccessResponse:
         """POST /api/applications/remark"""

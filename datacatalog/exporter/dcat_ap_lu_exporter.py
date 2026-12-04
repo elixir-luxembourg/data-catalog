@@ -34,7 +34,7 @@ EXPORT_DCAT_AP_LU_* for DCAT-AP-LU.
 
 import logging
 import re
-from typing import Iterable, List, Optional
+from collections.abc import Iterable
 
 from flask import Flask, url_for
 from rdflib import BNode, Graph, Literal, Namespace, URIRef
@@ -123,7 +123,7 @@ class DCATAPExporter:
     profile_name = "DCAT-AP"
     settings_prefix = "EXPORT_DCAT_AP_"
 
-    def __init__(self, config: Optional[dict] = None) -> None:
+    def __init__(self, config: dict | None = None) -> None:
         """
         @param config: the settings to read, the application's by default
         """
@@ -180,7 +180,7 @@ class DCATAPExporter:
         self,
         graph: Graph,
         dataset: Dataset,
-        projects: Optional[List[Project]] = None,
+        projects: list[Project] | None = None,
     ) -> URIRef:
         """
         Add the nodes of an open access dataset and of its distribution to a graph.
@@ -246,7 +246,7 @@ class DCATAPExporter:
         return node
 
     def distribution(
-        self, graph: Graph, dataset: Dataset, language: Optional[URIRef]
+        self, graph: Graph, dataset: Dataset, language: URIRef | None
     ) -> URIRef:
         page_url = url_for(
             "entity_details",
@@ -322,7 +322,7 @@ class DCATAPExporter:
             graph.add((node, VCARD.fn, Literal(name, lang="en")))
         return node
 
-    def language(self, graph: Graph) -> Optional[URIRef]:
+    def language(self, graph: Graph) -> URIRef | None:
         code = self.setting("LANGUAGE")
         if not code:
             return None
@@ -330,7 +330,7 @@ class DCATAPExporter:
         graph.add((node, RDF.type, DCTERMS.LinguisticSystem))
         return node
 
-    def themes(self, graph: Graph) -> List[URIRef]:
+    def themes(self, graph: Graph) -> list[URIRef]:
         themes = []
         for code in self.setting("THEMES") or []:
             label = DATA_THEME_LABELS.get(code)
@@ -344,9 +344,7 @@ class DCATAPExporter:
         return themes
 
     @staticmethod
-    def keywords(
-        dataset: Dataset, projects: Optional[List[Project]] = None
-    ) -> List[str]:
+    def keywords(dataset: Dataset, projects: list[Project] | None = None) -> list[str]:
         """
         The keywords of the projects the dataset belongs to, directly or through
         a study, followed by the dataset's diseases and data types, without
@@ -384,7 +382,7 @@ class DCATAPLUExporter(DCATAPExporter):
     settings_prefix = "EXPORT_DCAT_AP_LU_"
 
 
-def linked_projects(dataset: Dataset) -> List[Project]:
+def linked_projects(dataset: Dataset) -> list[Project]:
     projects = Project.query.search_holding_entities(
         target_entity_id=dataset.id,
         field_name="datasets",
@@ -405,7 +403,7 @@ def linked_projects(dataset: Dataset) -> List[Project]:
     return list(unique_projects.values())
 
 
-def unique_ignoring_case(values: Iterable[str]) -> List[str]:
+def unique_ignoring_case(values: Iterable[str]) -> list[str]:
     seen = set()
     result = []
     for value in values:
@@ -418,7 +416,7 @@ def unique_ignoring_case(values: Iterable[str]) -> List[str]:
     return result
 
 
-def parse_byte_size(size) -> Optional[int]:
+def parse_byte_size(size) -> int | None:
     """
     The number of bytes of a size such as "600 GB" or "1.5 TiB", None when it
     cannot be read or has no unit.

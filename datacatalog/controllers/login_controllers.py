@@ -24,7 +24,6 @@ HTML endpoints:
 """
 
 import logging
-from typing import Optional
 
 from flask import Response, flash, redirect, render_template, session, url_for
 from flask_login import current_user, login_required, login_user, logout_user
@@ -83,7 +82,7 @@ def login() -> Response:
 
 
 @app.login_manager.user_loader
-def load_user(user_id: str) -> Optional[User]:
+def load_user(user_id: str) -> User | None:
     """
     Retrieve a user from the session data
     @param user_id: user id

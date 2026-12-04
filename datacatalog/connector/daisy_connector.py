@@ -1,5 +1,3 @@
-# coding=utf-8
-
 #  DataCatalog
 #  Copyright (C) 2020  University of Luxembourg
 #
@@ -27,8 +25,8 @@ Module containing the DaisyConnector class
 
 import json
 import logging
+from collections.abc import Generator
 from json import JSONDecodeError
-from typing import Generator, Type
 
 import requests
 from solrorm import SolrEntity
@@ -71,7 +69,7 @@ class DaisyConnector(ImportEntitiesConnector):
     """
 
     def __init__(
-        self, daisy_url: str, entity_class: Type[SolrEntity], verify_ssl: bool = True
+        self, daisy_url: str, entity_class: type[SolrEntity], verify_ssl: bool = True
     ) -> None:
         """
         Initialize a DaisyConnector instance configuring the daisy url and the entity class
@@ -228,12 +226,9 @@ class DaisyConnector(ImportEntitiesConnector):
                     )
                     project.former_ids = [project.id]
                     self.dats_connector_studies = DATSConnector("", Study)
-                    for (
-                        study
-                    ) in self.dats_connector_studies.build_all_entities_for_dict(
+                    yield from self.dats_connector_studies.build_all_entities_for_dict(
                         metadata
-                    ):
-                        yield study
+                    )
                 except JSONDecodeError as e:
                     logger.error("invalid json", exc_info=e)
             for field, attribute in MAPPING_FIELDS.items():
@@ -261,5 +256,4 @@ class DaisyConnector(ImportEntitiesConnector):
             if self.entity_class == Dataset:
                 yield _build_dataset(item)
             if self.entity_class == Project:
-                for entity in _build_project(item):
-                    yield entity
+                yield from _build_project(item)

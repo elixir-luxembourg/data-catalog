@@ -1,5 +1,3 @@
-# coding=utf-8
-
 #  DataCatalog
 #  Copyright (C) 2020  University of Luxembourg
 #
@@ -47,7 +45,7 @@ def get_schemas_store(path):
     for schema_filename in files:
         if "json" in schema_filename:
             schema_path = os.path.join(DATS_schemasPath, schema_filename)
-            with open(schema_path, "r") as schema_file:
+            with open(schema_path) as schema_file:
                 schema = json.load(schema_file)
                 store[schema["$id"]] = schema
     return store

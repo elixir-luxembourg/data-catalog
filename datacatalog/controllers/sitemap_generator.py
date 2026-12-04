@@ -23,7 +23,6 @@ Generate Sitemap
 
 import logging
 import os
-from typing import Type
 
 import flask.wrappers
 from flask import make_response, render_template, request, url_for
@@ -169,7 +168,7 @@ def write_sitemap(static_urls: list, dynamic_urls: list) -> str:
         filepath = os.path.join(
             os.path.dirname(__file__), "../static/public/sitemap.xml"
         )
-        with open(filepath, "wt") as f:
+        with open(filepath, "w") as f:
             for line in xml_sitemap:
                 f.write(line)
         return xml_sitemap
@@ -201,7 +200,7 @@ def get_dynamic_url(rule, host_base: str) -> list:
     return dynamic_urls
 
 
-def get_single_arg_url(rule, entity_class: Type[SolrEntity], host_base: str) -> list:
+def get_single_arg_url(rule, entity_class: type[SolrEntity], host_base: str) -> list:
     """
     Returns all urls which have one single argument
     @param rule: the current url the search is performed for
@@ -225,7 +224,7 @@ def get_single_arg_url(rule, entity_class: Type[SolrEntity], host_base: str) -> 
     return dynamic_urls
 
 
-def get_multi_arg_url(rule, entity_class: Type[SolrEntity], host_base: str) -> list:
+def get_multi_arg_url(rule, entity_class: type[SolrEntity], host_base: str) -> list:
     """
     Returns all the urls which contain dynamic content and
     include more than one argument, leaving out deprecated entities

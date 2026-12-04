@@ -1,4 +1,3 @@
-#  coding=utf-8
 #   DataCatalog
 #   Copyright (C) 2020  University of Luxembourg
 #
@@ -16,7 +15,6 @@
 #   along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 import logging
-from typing import Dict, List, Optional
 
 import requests
 from flask import url_for
@@ -92,7 +90,7 @@ class RemsConnector(ExportEntitiesConnector):
             logger.info("Application was not saved")
         return success
 
-    def export_entities(self, entities: List[SolrEntity]):
+    def export_entities(self, entities: list[SolrEntity]):
         logger.info("Exporting entities to REMS")
         resource_ids = self.load_resources()
         count = 0
@@ -254,8 +252,8 @@ class RemsConnector(ExportEntitiesConnector):
     def add_remark(
         self,
         application_id: int,
-        comment: Optional[str] = None,
-        attachments: Optional[List[Dict[str, int]]] = None,
+        comment: str | None = None,
+        attachments: list[dict[str, int]] | None = None,
         public: bool = False,
     ) -> bool:
         logger.info(

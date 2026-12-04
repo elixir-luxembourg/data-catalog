@@ -1,5 +1,3 @@
-# coding=utf-8
-
 #  DataCatalog
 #  Copyright (C) 2020  University of Luxembourg
 #
@@ -25,7 +23,6 @@ Module containing the EntitiesExporter class
 """
 
 import logging
-from typing import List
 
 from ..connector.entities_connector import ExportEntitiesConnector
 
@@ -33,7 +30,7 @@ logger = logging.getLogger(__name__)
 
 
 class EntitiesExporter:
-    def __init__(self, connectors: List[ExportEntitiesConnector]) -> None:
+    def __init__(self, connectors: list[ExportEntitiesConnector]) -> None:
         """
         Initialize the entities export with a list of connectors
         @param connectors: a list of EntitiesConnector that will be used to export entities

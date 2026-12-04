@@ -1,5 +1,3 @@
-# coding=utf-8
-
 #  DataCatalog
 #  Copyright (C) 2020  University of Luxembourg
 #
@@ -27,7 +25,7 @@ Module containing the CSVConnector class
 
 import csv
 import logging
-from typing import Generator, Type
+from collections.abc import Generator
 
 from solrorm import SolrEntity
 
@@ -43,7 +41,7 @@ class CSVConnector(ImportEntitiesConnector):
     Import entities directly from a CSV file
     """
 
-    def __init__(self, csv_file_path: str, entity_class: Type[SolrEntity]) -> None:
+    def __init__(self, csv_file_path: str, entity_class: type[SolrEntity]) -> None:
         """
         Initialize a JSONConnector instance configuring the json file path and the entity class
         The build_all_entities methods will then create instances of entity_class from the json file json_file_path

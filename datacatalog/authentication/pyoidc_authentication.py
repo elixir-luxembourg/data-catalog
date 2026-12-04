@@ -1,7 +1,6 @@
 import base64
 import datetime
 import logging
-from typing import Optional
 from urllib.parse import urlencode
 
 import requests
@@ -87,7 +86,7 @@ class PyOIDCAuthentication(RemoteAuthentication):
         login_url = auth_req.request(self.oidc_client.authorization_endpoint)
         return redirect(login_url, 303)
 
-    def get_logout_url(self, user: Optional[User] = None) -> str:
+    def get_logout_url(self, user: User | None = None) -> str:
         logout_url = self.oidc_client.end_session_endpoint
         # Specify to which URL the OP should return the user after
         # log out. That URL must be registered with the OP at client
@@ -108,7 +107,7 @@ class PyOIDCAuthentication(RemoteAuthentication):
             "check access token and eventually refresh token and userinfo for user %s",
             user.id,
         )
-        now = datetime.datetime.now(datetime.timezone.utc)
+        now = datetime.datetime.now(datetime.UTC)
         expires_in = user.extra.get("expires_in")
         if not expires_in:
             logger.debug("expires_in not found, will not login user")
@@ -200,9 +199,7 @@ class PyOIDCAuthentication(RemoteAuthentication):
         return True
 
     def get_authentication_headers(self):
-        credentials = "{}:{}".format(
-            self.oidc_client.client_id, self.oidc_client.client_secret
-        )
+        credentials = f"{self.oidc_client.client_id}:{self.oidc_client.client_secret}"
         basic_auth = "Basic {}".format(
             base64.urlsafe_b64encode(credentials.encode("utf-8")).decode("utf-8")
         )

@@ -26,8 +26,8 @@ in the EXPORT_MODELS setting.
 
 import json
 import logging
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Callable, Dict, List, Optional
 
 from flask import Flask
 from solrorm import SolrEntity
@@ -68,7 +68,7 @@ class ExportModel:
     def default_format(self) -> SerializationFormat:
         return self.formats[0]
 
-    def get_format(self, format_name: str) -> Optional[SerializationFormat]:
+    def get_format(self, format_name: str) -> SerializationFormat | None:
         return next((f for f in self.formats if f.name == format_name), None)
 
     def supports(self, entity_name: str, entity: SolrEntity) -> bool:
@@ -94,7 +94,7 @@ RDF_FORMATS = (
 )
 
 
-EXPORT_MODELS: Dict[str, ExportModel] = {
+EXPORT_MODELS: dict[str, ExportModel] = {
     "dats": ExportModel(
         name="dats",
         label="DATS",
@@ -131,7 +131,7 @@ EXPORT_MODELS: Dict[str, ExportModel] = {
 }
 
 
-def enabled_export_models(flask_app: Flask) -> List[ExportModel]:
+def enabled_export_models(flask_app: Flask) -> list[ExportModel]:
     """
     The models listed in the EXPORT_MODELS setting that the instance is configured for.
     Unknown names are ignored.
@@ -146,7 +146,7 @@ def enabled_export_models(flask_app: Flask) -> List[ExportModel]:
 
 def export_models_for(
     flask_app: Flask, entity_name: str, entity: SolrEntity
-) -> List[ExportModel]:
+) -> list[ExportModel]:
     """
     The enabled models that can describe this entity.
     """

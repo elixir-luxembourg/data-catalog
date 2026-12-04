@@ -1,5 +1,3 @@
-# coding=utf-8
-
 #  DataCatalog
 #  Copyright (C) 2020  University of Luxembourg
 #
@@ -27,7 +25,6 @@ Module containing the WebdavFileStorageConnector class
 import logging
 import os
 from datetime import datetime
-from typing import Optional
 from xml.etree import ElementTree
 
 import requests
@@ -43,7 +40,7 @@ logger = logging.getLogger(__name__)
 class WebdavFileStorageConnector(FileStorageConnector):
     FOLDER_CHECK_TIMEOUT = 1
 
-    def list_files(self, folder: str) -> Optional[list]:
+    def list_files(self, folder: str) -> list | None:
         """
         Returns the list of files stored (folder excluded) in the folder given in parameters
 

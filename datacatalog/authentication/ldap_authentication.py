@@ -1,5 +1,3 @@
-# coding=utf-8
-
 #  DataCatalog
 #  Copyright (C) 2020  University of Luxembourg
 #
@@ -24,7 +22,6 @@ Contains an implementation of class UserPasswordAuthentication for LDAP authenti
 """
 
 import logging
-from typing import List, Optional, Tuple
 
 from ldap.ldapobject import LDAPObject
 
@@ -52,7 +49,7 @@ class LDAPUserPasswordAuthentication(UserPasswordAuthentication):
             "LDAPUserPasswordAuthentication initialized with address %s", ldap_address
         )
 
-    def get_user_details(self, conn: LDAPObject, username: str) -> List[str]:
+    def get_user_details(self, conn: LDAPObject, username: str) -> list[str]:
         """
         Retrieve user details
         @param username: the name of the user
@@ -62,7 +59,7 @@ class LDAPUserPasswordAuthentication(UserPasswordAuthentication):
         logger.debug("getting user details for username %s", username)
         try:
             member_list = []
-            member = "uid={},cn=users,cn=accounts,dc=uni,dc=lu".format(username)
+            member = f"uid={username},cn=users,cn=accounts,dc=uni,dc=lu"
             attributes = self.get_attributes_by_dn(
                 member, conn, username, ["displayName", "mail"]
             )
@@ -74,7 +71,7 @@ class LDAPUserPasswordAuthentication(UserPasswordAuthentication):
         except ldap.SERVER_DOWN as error:
             raise AuthenticationException("LDAP server could not be reached") from error
 
-    def authenticate_user(self, username: str, password: str) -> Tuple[bool, List[str]]:
+    def authenticate_user(self, username: str, password: str) -> tuple[bool, list[str]]:
         """
         Check if username and password matches and if user is a valid user
         @param username: the name of the user
@@ -85,18 +82,14 @@ class LDAPUserPasswordAuthentication(UserPasswordAuthentication):
         logger.info("authenticating user %s", username)
         try:
             conn = self.get_ldap_connection()
-            member = "uid={},cn=users,cn=accounts,dc=uni,dc=lu".format(username)
+            member = f"uid={username},cn=users,cn=accounts,dc=uni,dc=lu"
             conn.simple_bind_s(member, password)
 
             group_filter = app.config.get("LDAP_USER_GROUPS_FIELD")
             if group_filter:
-                search_filter = (
-                    "(|(&(objectClass=groupOfNames)(cn={})(member={})))".format(
-                        group_filter, member
-                    )
-                )
+                search_filter = f"(|(&(objectClass=groupOfNames)(cn={group_filter})(member={member})))"
             else:
-                search_filter = "(member={})".format(member)
+                search_filter = f"(member={member})"
             results = conn.search_s(
                 app.config.get("LDAP_BASE_DN"), ldap.SCOPE_SUBTREE, search_filter
             )
@@ -130,8 +123,8 @@ class LDAPUserPasswordAuthentication(UserPasswordAuthentication):
         return conn
 
     def get_attributes_by_dn(
-        self, dn: str, ad_conn: LDAPObject, uid: str, attributes: List[str]
-    ) -> Optional[dict]:
+        self, dn: str, ad_conn: LDAPObject, uid: str, attributes: list[str]
+    ) -> dict | None:
         """
         Retrieve the specified attributes for a dedicated user
         @param dn: AD distinguished name
@@ -143,7 +136,7 @@ class LDAPUserPasswordAuthentication(UserPasswordAuthentication):
         result = ad_conn.search_s(
             dn,
             ldap.SCOPE_SUBTREE,
-            "(&(objectClass=person)(uid={}))".format(uid),
+            f"(&(objectClass=person)(uid={uid}))",
             attrlist=attributes,
         )
         results = {}
@@ -168,7 +161,7 @@ class LDAPUserPasswordAuthentication(UserPasswordAuthentication):
         """
         email = b""
         result = ad_conn.search_s(
-            dn, ldap.SCOPE_BASE, "(&(objectClass=person)(uid={}))".format(uid)
+            dn, ldap.SCOPE_BASE, f"(&(objectClass=person)(uid={uid}))"
         )
         if result:
             for _dn, attrb in result:
@@ -188,7 +181,7 @@ class LDAPUserPasswordAuthentication(UserPasswordAuthentication):
         """
         displayname = ""
         result = ad_conn.search_s(
-            dn, ldap.SCOPE_SUBTREE, "(&(objectClass=person)(uid={}))".format(uid)
+            dn, ldap.SCOPE_SUBTREE, f"(&(objectClass=person)(uid={uid}))"
         )
         if result:
             for _dn, attrb in result:

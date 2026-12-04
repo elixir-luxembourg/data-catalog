@@ -1,5 +1,3 @@
-# coding=utf-8
-
 #  DataCatalog
 #  Copyright (C) 2020  University of Luxembourg
 #
@@ -25,8 +23,8 @@ It is used to handle pagination in jinja templates.
 """
 
 import logging
+from collections.abc import Generator
 from math import ceil
-from typing import Generator, Optional
 
 __author__ = "Valentin Grouès"
 
@@ -83,7 +81,7 @@ class Pagination:
         left_current: int = 2,
         right_current: int = 5,
         right_edge: int = 2,
-    ) -> Generator[Optional[int], None, None]:
+    ) -> Generator[int | None, None, None]:
         """
         Generator used to build navigation links to jump between pages
         If current pages is 6 out of a total number of pages of 20, we will get with the default values:

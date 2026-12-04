@@ -29,7 +29,6 @@ HTML endpoints:
 
 import logging
 import re
-from typing import List, Optional, Tuple
 
 from flask import (
     Request,
@@ -135,7 +134,7 @@ def entity_details_cache_key(entity_name: str, entity_id: str) -> str:
     return key if mimetype == HTML_MIMETYPE else f"{key}#{mimetype}"
 
 
-def dcat_model_for(entity_name: str, entity: SolrEntity) -> Optional[ExportModel]:
+def dcat_model_for(entity_name: str, entity: SolrEntity) -> ExportModel | None:
     """
     The DCAT profile the entity page answers with when RDF is asked for:
     DCAT-AP-LU, else DCAT-AP, None when neither is offered for this entity
@@ -147,7 +146,7 @@ def dcat_model_for(entity_name: str, entity: SolrEntity) -> Optional[ExportModel
 
 
 def dcat_record_response(
-    entity_name: str, entity: SolrEntity, model: Optional[ExportModel], mimetype: str
+    entity_name: str, entity: SolrEntity, model: ExportModel | None, mimetype: str
 ) -> Response:
     """
     The DCAT record of an entity, inline, in the RDF type negotiated; 406 with
@@ -339,13 +338,13 @@ def build_query_with_exact_id_match(searcher: SolrQuery, query: str) -> str:
 
 def default_search(
     search_request: Request,
-    extra_filter: List[str] = None,
+    extra_filter: list[str] = None,
     template: str = None,
-    facets_order: List[str] = None,
+    facets_order: list[str] = None,
     results_per_page: int = None,
     exporter: object = None,
     entity: SolrEntity = None,
-    search_examples: List[str] = None,
+    search_examples: list[str] = None,
 ) -> Response:
     """
     Compute search results and render the search template
@@ -607,7 +606,7 @@ def entity_details(entity_name: str, entity_id: str) -> Response:
     return page
 
 
-def _get_entity_datasets(entity: SolrEntity) -> List[StudyDataset]:
+def _get_entity_datasets(entity: SolrEntity) -> list[StudyDataset]:
     study_datasets = []
     datasets_ids = set()
     for study in entity.studies_entities:
@@ -665,7 +664,7 @@ def get_entity(entity_name: str, entity_id: str) -> SolrEntity:
 
 def get_entity_with_facets(
     entity_name: str, entity_id: str
-) -> Tuple[SolrEntity, List[Facet]]:
+) -> tuple[SolrEntity, list[Facet]]:
     facets_order = app.config.get("FACETS_ORDER", {}).get(entity_name, [])
     try:
         entity_class = app.config["entities"][entity_name]
@@ -677,11 +676,9 @@ def get_entity_with_facets(
     # for facet in facets.values():
     #     facet.use_default()
     if entity_class.ADD_PREFIX_ID:
-        fq_id = "id:{}_{} or {}_former_ids:{}".format(
-            entity_name, entity_id, entity_name, entity_id
-        )
+        fq_id = f"id:{entity_name}_{entity_id} or {entity_name}_former_ids:{entity_id}"
     else:
-        fq_id = "id:{} or {}_former_ids:{}".format(entity_id, entity_name, entity_id)
+        fq_id = f"id:{entity_id} or {entity_name}_former_ids:{entity_id}"
     fq = [fq_id]
     results = searcher.search(query="", fq=fq, rows=1, facets=facets.values())
     ordered_facets = []

@@ -28,7 +28,6 @@ from collections import defaultdict
 from datetime import datetime
 from importlib import import_module
 from logging.config import dictConfig
-from typing import Optional
 
 import jinja2
 import ldap
@@ -213,7 +212,7 @@ def create_application() -> Flask:
     env = os.environ.get(
         "DATACATALOG_ENV", "dev"
     )  # will default to dev env if no var exported
-    config_object = getattr(settings, "%sConfig" % env.capitalize())
+    config_object = getattr(settings, f"{env.capitalize()}Config")
     logging_config = getattr(config_object, "LOGGING_CONFIG", None)
     if logging_config:
         dictConfig(logging_config)
@@ -325,7 +324,7 @@ def _jinja2_filter_use_conditions(form):
 
 
 @app.template_filter("dt")
-def _jinja2_filter_datetime(date: datetime, fmt: Optional[str] = None) -> Optional[str]:
+def _jinja2_filter_datetime(date: datetime, fmt: str | None = None) -> str | None:
     """
     Jinja filter for datetime formatting, converts datetime to string
     @param date: datetime instance to format
@@ -341,7 +340,7 @@ def _jinja2_filter_datetime(date: datetime, fmt: Optional[str] = None) -> Option
 
 
 @app.template_filter("date")
-def _jinja2_filter_date(date: datetime) -> Optional[str]:
+def _jinja2_filter_date(date: datetime) -> str | None:
     """
     Jinja filter for datetime formatting, converts datetime to string containing only the date, no time information.
     Format example: 2020-04-30

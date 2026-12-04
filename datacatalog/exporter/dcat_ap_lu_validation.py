@@ -24,8 +24,8 @@ datacatalog/exporter/shapes (see the README there for the corrections made in me
 
 import functools
 import os
+from collections.abc import Iterable
 from dataclasses import dataclass, field
-from typing import Iterable, List, Optional
 
 import pyshacl
 from rdflib import Graph, Namespace, URIRef
@@ -69,7 +69,7 @@ def load_corrected_shapes() -> Graph:
 class Violation:
     severity: str
     focus_node: str
-    path: Optional[str]
+    path: str | None
     message: str
 
     def __str__(self) -> str:
@@ -80,7 +80,7 @@ class Violation:
 @dataclass
 class ValidationReport:
     conforms: bool
-    violations: List[Violation] = field(default_factory=list)
+    violations: list[Violation] = field(default_factory=list)
     text: str = ""
 
 
@@ -97,7 +97,7 @@ def validate(graph: Graph) -> ValidationReport:
     )
 
 
-def violations_of(results_graph: Graph) -> List[Violation]:
+def violations_of(results_graph: Graph) -> list[Violation]:
     violations = []
     for result in results_graph.subjects(RDF.type, SH.ValidationResult):
         severity = results_graph.value(result, SH.resultSeverity)
@@ -122,16 +122,16 @@ def local_name(iri: URIRef) -> str:
 class DatasetValidation:
     dataset_id: str
     title: str
-    violations: List[Violation] = field(default_factory=list)
+    violations: list[Violation] = field(default_factory=list)
     # why the record could not be built, when it could not
-    error: Optional[str] = None
+    error: str | None = None
 
     @property
     def conforms(self) -> bool:
         return self.error is None and not self.violations
 
 
-def validate_datasets(datasets: Iterable, exporter) -> List[DatasetValidation]:
+def validate_datasets(datasets: Iterable, exporter) -> list[DatasetValidation]:
     """
     Build the record of each dataset the exporter accepts and validate it.
     Datasets the exporter does not accept (not open access) are left out.
@@ -155,7 +155,7 @@ def validate_datasets(datasets: Iterable, exporter) -> List[DatasetValidation]:
     return validations
 
 
-def report_lines(validations: List[DatasetValidation], profile_name: str) -> List[str]:
+def report_lines(validations: list[DatasetValidation], profile_name: str) -> list[str]:
     """
     A plain text report: one line for the totals, then each record that does not
     conform with its violations.

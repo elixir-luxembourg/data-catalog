@@ -1,5 +1,3 @@
-# coding=utf-8
-
 #  DataCatalog
 #  Copyright (C) 2020  University of Luxembourg
 #
@@ -28,7 +26,6 @@ import datetime
 import logging
 import re
 from abc import ABCMeta, abstractmethod
-from typing import List
 
 from solrorm import (
     SolrBooleanField,
@@ -57,7 +54,7 @@ class ExportEntitiesConnector(EntitiesConnector, metaclass=ABCMeta):
     """
 
     @abstractmethod
-    def export_entities(self, entities: List[SolrEntity]):
+    def export_entities(self, entities: list[SolrEntity]):
         pass
 
 
@@ -73,7 +70,7 @@ class ImportEntitiesConnector(EntitiesConnector, metaclass=ABCMeta):
     DELIMITER_MULTIVALUED = "[,;]"
 
     @abstractmethod
-    def build_all_entities(self) -> List[SolrEntity]:
+    def build_all_entities(self) -> list[SolrEntity]:
         """
         Build and returns a list of entities
         """

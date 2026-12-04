@@ -1,5 +1,3 @@
-# coding=utf-8
-
 #  DataCatalog
 #  Copyright (C) 2020  University of Luxembourg
 #
@@ -60,7 +58,7 @@ def _get_referenced_entity(entity_name: str, entity_id: str):
     return entity
 
 
-class EntitiesIndexExtender(object):
+class EntitiesIndexExtender:
     """
     Entities index extender
     """

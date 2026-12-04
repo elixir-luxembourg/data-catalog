@@ -1,5 +1,3 @@
-# coding=utf-8
-
 #  DataCatalog
 #  Copyright (C) 2020  University of Luxembourg
 #
@@ -25,7 +23,6 @@ Module containing the EntitiesImporter class
 """
 
 import logging
-from typing import List
 
 from .. import app
 from ..connector.entities_connector import ImportEntitiesConnector
@@ -35,12 +32,12 @@ __author__ = "Valentin Grouès"
 logger = logging.getLogger(__name__)
 
 
-class EntitiesImporter(object):
+class EntitiesImporter:
     """
     Entities importer
     """
 
-    def __init__(self, connectors: List[ImportEntitiesConnector]) -> None:
+    def __init__(self, connectors: list[ImportEntitiesConnector]) -> None:
         """
         Initialize the entities importer with a list of connectors
         @param connectors: a list of EntitiesConnector that will be used to retrieve entities

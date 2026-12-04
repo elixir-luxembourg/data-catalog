@@ -19,8 +19,8 @@ import logging
 import os
 import re
 import uuid
+from collections.abc import Generator
 from datetime import datetime
-from typing import Generator, Type
 
 import GEOparse
 from solrorm import SolrEntity
@@ -51,7 +51,7 @@ class GEOStudiesConnector(ImportEntitiesConnector):
     Alternatively, import directly from local json files
     """
 
-    def __init__(self, input_folder_path: str, entity_class: Type[SolrEntity]) -> None:
+    def __init__(self, input_folder_path: str, entity_class: type[SolrEntity]) -> None:
         """
         Initialize GEOStudiesConnector instance configuring the folder of the files to import.
         The folder can contain either tsv files with one geo id per line or directly json files
@@ -80,7 +80,7 @@ class GEOStudiesConnector(ImportEntitiesConnector):
                     )
                     logger.info("importing from file %s", json_full_path)
                     if data_file.name.endswith(".tsv"):
-                        with open(json_full_path, "r") as new_geo_studies:
+                        with open(json_full_path) as new_geo_studies:
                             rd = csv.reader(
                                 new_geo_studies, delimiter="\t", quotechar='"'
                             )

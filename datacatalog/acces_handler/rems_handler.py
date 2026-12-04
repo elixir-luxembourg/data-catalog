@@ -1,4 +1,3 @@
-#  coding=utf-8
 #  DataCatalog
 #  Copyright (C) 2020  University of Luxembourg
 #
@@ -336,9 +335,7 @@ class FieldBuilder(metaclass=ABCMeta):
                 fb = field_builder(rems_field)
                 return fb
         raise UnsupportedFieldType(
-            "no field builder supporting this format has been found ({})".format(
-                rems_field.fieldtype
-            )
+            f"no field builder supporting this format has been found ({rems_field.fieldtype})"
         )
 
     @staticmethod

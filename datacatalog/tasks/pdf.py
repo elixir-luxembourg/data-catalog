@@ -1,7 +1,7 @@
 import logging
 import tempfile
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 from celery import shared_task
 from flask import current_app
@@ -27,12 +27,12 @@ def attach_request_pdf(
     self,
     application_id: int,
     dataset_title: str,
-    requester: Dict[str, str],
-    form_fields: List[Dict[str, Any]],
-    attachment_ids: List[int],
-    dataset_metadata: Optional[Dict[str, Any]] = None,
-    use_conditions: Optional[List[Dict[str, Any]]] = None,
-    licenses: Optional[List[Dict[str, Any]]] = None,
+    requester: dict[str, str],
+    form_fields: list[dict[str, Any]],
+    attachment_ids: list[int],
+    dataset_metadata: dict[str, Any] | None = None,
+    use_conditions: list[dict[str, Any]] | None = None,
+    licenses: list[dict[str, Any]] | None = None,
 ):
     logger.info("Generating request PDF for application %s", application_id)
 

@@ -45,7 +45,7 @@ class HeadersType(Enum):
     abbreviated = "abbreviated"
 
 
-class LimeSurveyRemoteControl2API(object):
+class LimeSurveyRemoteControl2API:
     def __init__(self, url):
         self.url = url
         self.headers = {"content-type": "application/json"}
@@ -57,7 +57,7 @@ class LimeSurveyRemoteControl2API(object):
         self.responses = _Responses(self)
 
 
-class _Utils(object):
+class _Utils:
     def __init__(self, lime_survey_api):
         self.api = lime_survey_api
 
@@ -115,7 +115,7 @@ class _Utils(object):
         return data_json
 
 
-class _Sessions(object):
+class _Sessions:
     def __init__(self, lime_survey_api):
         self.api = lime_survey_api
 
@@ -144,7 +144,7 @@ class _Sessions(object):
         return response
 
 
-class _Surveys(object):
+class _Surveys:
     def __init__(self, lime_survey_api):
         self.api = lime_survey_api
 
@@ -164,7 +164,7 @@ class _Surveys(object):
         return response
 
 
-class _Tokens(object):
+class _Tokens:
     def __init__(self, lime_survey_api):
         self.api = lime_survey_api
 
@@ -218,7 +218,7 @@ class _Tokens(object):
         return response
 
 
-class _Responses(object):
+class _Responses:
     def __init__(self, lime_survey_api):
         self.api = lime_survey_api
 
@@ -248,7 +248,7 @@ class _Responses(object):
         return response
 
 
-class _Questions(object):
+class _Questions:
     def __init__(self, lime_survey_api):
         self.api = lime_survey_api
 

@@ -1,10 +1,10 @@
 import logging
 import subprocess
 import tempfile
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from io import BytesIO
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 from flask import render_template
 from PIL import Image
@@ -55,7 +55,7 @@ def docx_to_pdf(data: bytes) -> bytes:
         return (Path(tmpdir) / "input.pdf").read_bytes()
 
 
-def to_pdf(content: bytes, filename: str) -> Optional[bytes]:
+def to_pdf(content: bytes, filename: str) -> bytes | None:
     ext = Path(filename).suffix.lower()
 
     if ext == ".pdf":
@@ -72,12 +72,12 @@ def to_pdf(content: bytes, filename: str) -> Optional[bytes]:
 def render_form(
     application_id: int,
     dataset_title: str,
-    requester: Dict[str, str],
-    form_fields: List[Dict[str, Any]],
-    dataset_metadata: Optional[Dict[str, Any]] = None,
-    use_conditions: Optional[List[Dict[str, Any]]] = None,
-    licenses: Optional[List[Dict[str, Any]]] = None,
-    attachments: Optional[List[Dict[str, Any]]] = None,
+    requester: dict[str, str],
+    form_fields: list[dict[str, Any]],
+    dataset_metadata: dict[str, Any] | None = None,
+    use_conditions: list[dict[str, Any]] | None = None,
+    licenses: list[dict[str, Any]] | None = None,
+    attachments: list[dict[str, Any]] | None = None,
 ) -> bytes:
     html = render_template(
         "pdf/access_request.html",
@@ -89,13 +89,13 @@ def render_form(
         use_conditions=use_conditions or [],
         licenses=licenses or [],
         attachments=attachments or [],
-        timestamp=datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
+        timestamp=datetime.now(UTC).strftime("%Y-%m-%d %H:%M:%S UTC"),
     )
     doc = HTML(string=html)
     return doc.write_pdf(font_config=FontConfiguration())
 
 
-def merge(pages: List[bytes]) -> bytes:
+def merge(pages: list[bytes]) -> bytes:
     writer = PdfWriter()
     for content in pages:
         reader = PdfReader(BytesIO(content))

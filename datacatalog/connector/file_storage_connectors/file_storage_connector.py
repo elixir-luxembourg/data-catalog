@@ -1,5 +1,3 @@
-# coding=utf-8
-
 #  DataCatalog
 #  Copyright (C) 2020  University of Luxembourg
 #
@@ -25,12 +23,11 @@ Module containing the FileStorageConnector abstract class
 """
 
 from abc import ABCMeta, abstractmethod
-from typing import Optional
 
 
 class FileStorageConnector(metaclass=ABCMeta):
     @abstractmethod
-    def list_files(self, folder: str) -> Optional[list]:
+    def list_files(self, folder: str) -> list | None:
         pass
 
     @staticmethod

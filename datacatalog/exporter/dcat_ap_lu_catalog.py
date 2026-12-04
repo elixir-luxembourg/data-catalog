@@ -32,8 +32,7 @@ record export's settings.
 
 import logging
 from dataclasses import dataclass
-from datetime import datetime, timezone
-from typing import Dict, List, Optional, Type
+from datetime import UTC, datetime
 
 from flask import Flask
 from rdflib import Graph, Literal, URIRef
@@ -57,7 +56,7 @@ DCAT_AP_LU_MODEL = "dcat-ap-lu"
 DCAT_AP_MODEL = "dcat-ap"
 
 # the profiles the catalogue can follow, by export model, the preferred first
-CATALOG_MODELS: Dict[str, Type[DCATAPExporter]] = {
+CATALOG_MODELS: dict[str, type[DCATAPExporter]] = {
     DCAT_AP_LU_MODEL: DCATAPLUExporter,
     DCAT_AP_MODEL: DCATAPExporter,
 }
@@ -73,8 +72,8 @@ DATA_THEME_SCHEME = URIRef(str(DATA_THEME).rstrip("/"))
 
 
 def missing_catalog_settings(
-    flask_app: Flask, exporter_class: Type[DCATAPExporter]
-) -> List[str]:
+    flask_app: Flask, exporter_class: type[DCATAPExporter]
+) -> list[str]:
     """
     The names of the catalogue settings of a profile that are not set
     """
@@ -84,7 +83,7 @@ def missing_catalog_settings(
     return [name for name in names if not flask_app.config.get(name)]
 
 
-def catalog_model(flask_app: Flask) -> Optional[str]:
+def catalog_model(flask_app: Flask) -> str | None:
     """
     The export model the catalogue follows: the first of CATALOG_MODELS that is
     offered, with its record and catalogue settings all set; None when there is
@@ -104,7 +103,7 @@ def is_catalog_enabled(flask_app: Flask) -> bool:
     return catalog_model(flask_app) is not None
 
 
-def catalog_profile_name(flask_app: Flask) -> Optional[str]:
+def catalog_profile_name(flask_app: Flask) -> str | None:
     """
     The name of the profile the catalogue follows ("DCAT-AP-LU", "DCAT-AP"),
     None when it is not published
@@ -138,11 +137,11 @@ class CatalogContent:
     What the catalogue document is built from, read from solr
     """
 
-    datasets: List[Dataset]
+    datasets: list[Dataset]
     # projects each dataset belongs to, directly or through a study, by dataset id
-    projects_by_dataset: Dict[str, List[Project]]
+    projects_by_dataset: dict[str, list[Project]]
     # latest change of the records the document is built from
-    last_modified: Optional[datetime]
+    last_modified: datetime | None
 
 
 def read_catalog_content() -> CatalogContent:
@@ -156,8 +155,8 @@ def read_catalog_content() -> CatalogContent:
     projects = list(Project.query.all())
     studies = list(Study.query.all())
 
-    projects_by_study: Dict[str, List[Project]] = {}
-    projects_by_dataset: Dict[str, Dict[str, Project]] = {}
+    projects_by_study: dict[str, list[Project]] = {}
+    projects_by_dataset: dict[str, dict[str, Project]] = {}
     for project in projects:
         for study_id in project.studies or []:
             projects_by_study.setdefault(study_id, []).append(project)
@@ -188,7 +187,7 @@ def as_utc(value: datetime) -> datetime:
     hold the local time the entity was saved at (C{datetime.now()}), so a naive
     date is taken as local time.
     """
-    return value.astimezone(timezone.utc)
+    return value.astimezone(UTC)
 
 
 class DCATAPCatalogExporter:
@@ -196,9 +195,9 @@ class DCATAPCatalogExporter:
     Builds the DCAT-AP graph of the catalogue.
     """
 
-    record_exporter_class: Type[DCATAPExporter] = DCATAPExporter
+    record_exporter_class: type[DCATAPExporter] = DCATAPExporter
 
-    def __init__(self, config: Optional[dict] = None) -> None:
+    def __init__(self, config: dict | None = None) -> None:
         """
         @param config: the settings to read, the application's by default
         """
@@ -275,7 +274,7 @@ class DCATAPLUCatalogExporter(DCATAPCatalogExporter):
     record_exporter_class = DCATAPLUExporter
 
 
-CATALOG_EXPORTERS: Dict[str, Type[DCATAPCatalogExporter]] = {
+CATALOG_EXPORTERS: dict[str, type[DCATAPCatalogExporter]] = {
     DCAT_AP_LU_MODEL: DCATAPLUCatalogExporter,
     DCAT_AP_MODEL: DCATAPCatalogExporter,
 }

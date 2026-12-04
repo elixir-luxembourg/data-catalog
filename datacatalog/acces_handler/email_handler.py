@@ -1,4 +1,3 @@
-#  coding=utf-8
 #  DataCatalog
 #  Copyright (C) 2020  University of Luxembourg
 #
@@ -64,18 +63,13 @@ class EmailAccessHandler(AccessHandler):
         name = self.name or form.name.data
         msg = Message(subject, sender=email, recipients=app.config["EMAIL_RECIPIENT"])
 
-        msg.body = """
-        From: %s <%s>
+        msg.body = f"""
+        From: {name} <{email}>
 
-        %s
+        {form.message.data}
 
-        %s
-        """ % (
-            name,
-            email,
-            form.message.data,
-            url,
-        )
+        {url}
+        """
         mail.send(msg)
         logger.debug("Email sent")
 

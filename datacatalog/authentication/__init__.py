@@ -1,5 +1,3 @@
-# coding=utf-8
-
 #  DataCatalog
 #  Copyright (C) 2020  University of Luxembourg
 #
@@ -32,7 +30,6 @@ from abc import ABCMeta, abstractmethod
 __author__ = "Valentin Grouès"
 
 from enum import Enum
-from typing import Optional
 
 from datacatalog.models.user import User
 
@@ -74,7 +71,7 @@ class RemoteAuthentication(Authentication, metaclass=ABCMeta):
     LOGIN_TYPE = LoginType.REDIRECT
 
     @abstractmethod
-    def get_logout_url(self, user: Optional[User] = None) -> str:
+    def get_logout_url(self, user: User | None = None) -> str:
         """
         Build the logout url and returns it
         """

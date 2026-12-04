@@ -25,7 +25,7 @@ Module containing the LimesurveyConnector class
 import base64
 import json
 import logging
-from typing import Generator
+from collections.abc import Generator
 
 from ..models.dataset import Dataset
 from .entities_connector import ImportEntitiesConnector
@@ -141,7 +141,7 @@ class LimesurveyConnector(ImportEntitiesConnector):
         """
         dataset_id = response.get("id", None)
         if dataset_id is not None:
-            dataset_id = "limesurvey_{}".format(dataset_id)
+            dataset_id = f"limesurvey_{dataset_id}"
         dataset = Dataset(entity_id=dataset_id)
         self.map_fields(dataset, response)
         return dataset

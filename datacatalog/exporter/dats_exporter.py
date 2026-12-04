@@ -1,5 +1,3 @@
-# coding=utf-8
-
 #  DataCatalog
 #  Copyright (C) 2020  University of Luxembourg
 #
@@ -27,7 +25,6 @@ Module containing the DATSExporter class
 
 import logging
 from datetime import date
-from typing import Dict, Union
 
 from ..models.dataset import Dataset
 from ..models.project import Project
@@ -40,7 +37,7 @@ from solrorm import SolrEntity
 logger = logging.getLogger(__name__)
 
 
-def iso_date_string(value: Union[date, str]) -> str:
+def iso_date_string(value: date | str) -> str:
     """ISO 8601 string of a date or date-time; a string is returned as it is."""
     if isinstance(value, date):
         return value.isoformat()
@@ -75,7 +72,7 @@ class DATSExporter:
         """
         pass
 
-    def export_dats_entity(self, entity) -> Dict:
+    def export_dats_entity(self, entity) -> dict:
         """
         Returns Dats of the solr entity
         """
