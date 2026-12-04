@@ -23,13 +23,13 @@ from datetime import datetime
 from typing import Generator, Type
 
 import GEOparse
+from solrorm import SolrEntity
 
-from .entities_connector import ImportEntitiesConnector
 from .. import app
 from ..models.dataset import Dataset
 from ..models.project import Project
 from ..models.study import Study
-from solrorm import SolrEntity
+from .entities_connector import ImportEntitiesConnector
 
 """
     datacatalog.connector.geostudies_connector

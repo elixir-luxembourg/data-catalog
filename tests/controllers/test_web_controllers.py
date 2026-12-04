@@ -27,22 +27,22 @@ from io import BytesIO
 from os import path
 from unittest.mock import MagicMock, patch
 
-from flask import url_for
 import jinja2
 import requests_mock
+from flask import url_for
 
 import datacatalog
 from datacatalog import app
-from datacatalog.settings import TestConfig
+from datacatalog.acces_handler.access_handler import Application, ApplicationState
 from datacatalog.connector.dats_connector import DATSConnector
 from datacatalog.connector.geostudies_connector import GEOStudiesConnector
 from datacatalog.connector.json_connector import JSONConnector
 from datacatalog.controllers.web_controllers import (
-    make_key,
-    csrf_error,
     authentication_errors,
-    page_not_found,
+    csrf_error,
     get_entity,
+    make_key,
+    page_not_found,
 )
 from datacatalog.exceptions import AuthenticationException
 from datacatalog.importer.entities_importer import EntitiesImporter
@@ -50,8 +50,8 @@ from datacatalog.models.dataset import Dataset
 from datacatalog.models.project import Project
 from datacatalog.models.study import Study
 from datacatalog.models.user import User
-from datacatalog.acces_handler.access_handler import Application, ApplicationState
-from tests.base_test import BaseTest, get_resource_path, get_clean_html_body
+from datacatalog.settings import TestConfig
+from tests.base_test import BaseTest, get_clean_html_body, get_resource_path
 
 __author__ = "Nirmeen Sallam"
 

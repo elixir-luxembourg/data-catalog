@@ -31,10 +31,9 @@ Entry points for CLI operations:
 """
 
 import click
+import requests
 from flask import Flask
 from flask.cli import AppGroup
-
-import requests
 
 
 def register_cli(app: Flask):
@@ -318,8 +317,8 @@ def register_cli(app: Flask):
                 app.logger.error("unknown entity name")
                 exit(1)
             entity_class = app.config["entities"][entity_name]
-            from datacatalog.exporter.entities_exporter import EntitiesExporter
             from datacatalog.connector.rems_connector import RemsConnector
+            from datacatalog.exporter.entities_exporter import EntitiesExporter
 
             connector = RemsConnector(
                 api_username=app.config.get("REMS_API_USER"),

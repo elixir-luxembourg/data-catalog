@@ -1,8 +1,8 @@
 import datetime
 import logging
 
-from flask import Blueprint, flash, redirect, url_for, current_app, request, session
-from flask_login import logout_user, login_user, current_user
+from flask import Blueprint, current_app, flash, redirect, request, session, url_for
+from flask_login import current_user, login_user, logout_user
 from oic.exception import MessageException
 from oic.oauth2 import ErrorResponse, ResponseError
 from oic.oic.message import AuthorizationResponse, JasonWebToken

@@ -1,21 +1,20 @@
 import pytest
 from pytest_factoryboy import register
 
-from datacatalog.connector.rems_client import RemsClient, Application
+from datacatalog.connector.rems_client import Application, RemsClient
 from tests.factories import (
-    CatalogueItemFactory,
-    FormFactory,
-    CreateApplicationCommandFactory,
-    SaveDraftCommandFactory,
     AcceptLicensesCommandFactory,
-    ResourceFactory,
-    CreateResourceCommandFactory,
-    UserWithAttributesFactory,
+    CatalogueItemFactory,
+    CreateApplicationCommandFactory,
     CreateApplicationResponseFactory,
-    SuccessResponseFactory,
+    CreateResourceCommandFactory,
     CreateResponseFactory,
+    FormFactory,
+    ResourceFactory,
+    SaveDraftCommandFactory,
+    SuccessResponseFactory,
+    UserWithAttributesFactory,
 )
-
 
 register(CatalogueItemFactory)
 register(FormFactory)

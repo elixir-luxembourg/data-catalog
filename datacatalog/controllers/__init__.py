@@ -16,10 +16,7 @@
 #  You should have received a copy of the GNU Affero General Public License
 #  along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-from . import api_entities
-from . import web_controllers
-from . import login_controllers
-from . import sitemap_generator
+from . import api_entities, login_controllers, sitemap_generator, web_controllers
 
 __author__ = "Valentin Grouès"
 

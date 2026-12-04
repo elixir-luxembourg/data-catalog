@@ -18,9 +18,9 @@
 
 import unittest
 
-from tests.base_test import BaseTest
 from datacatalog import app
 from datacatalog.connector.limesurvey_connector import LimesurveyConnector
+from tests.base_test import BaseTest
 
 __author__ = "Valentin Grouès"
 

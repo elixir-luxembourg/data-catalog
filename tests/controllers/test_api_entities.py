@@ -25,21 +25,21 @@ import requests_mock
 from flask import url_for
 
 from datacatalog import app
-from datacatalog.settings import TestConfig
 from datacatalog.connector.dats_connector import DATSConnector
 from datacatalog.connector.geostudies_connector import GEOStudiesConnector
 from datacatalog.connector.json_connector import JSONConnector
 from datacatalog.controllers.api_entities import (
-    api_entity,
     api_entities,
-    api_search_autocomplete_entities,
+    api_entity,
     api_entity_attachments,
+    api_search_autocomplete_entities,
 )
 from datacatalog.importer.entities_importer import EntitiesImporter
 from datacatalog.models.dataset import Dataset
 from datacatalog.models.project import Project
 from datacatalog.models.study import Study
 from datacatalog.models.user import User
+from datacatalog.settings import TestConfig
 from datacatalog.storage_handler.download_handler import DownloadHandler
 from tests.base_test import BaseTest, get_resource_path
 

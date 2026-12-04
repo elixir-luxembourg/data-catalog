@@ -18,11 +18,11 @@
 
 from unittest.mock import patch
 
-from tests.base_test import BaseTest
 from datacatalog import app
 from datacatalog.models.dataset import Dataset
 from datacatalog.models.project import Project
 from datacatalog.models.study import Study
+from tests.base_test import BaseTest
 
 __author__ = "Valentin Grouès"
 

@@ -18,8 +18,8 @@
 
 import os
 
-from tests.base_test import BaseTest
 from datacatalog.connector.json_connector import JSONConnector
+from tests.base_test import BaseTest
 
 __author__ = "Valentin Grouès"
 

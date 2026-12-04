@@ -24,13 +24,13 @@ Contains an implementation of class UserPasswordAuthentication for LDAP authenti
 """
 
 import logging
-from typing import Tuple, List, Optional
+from typing import List, Optional, Tuple
 
 from ldap.ldapobject import LDAPObject
 
-from . import UserPasswordAuthentication
 from .. import app, ldap
 from ..exceptions import AuthenticationException
+from . import UserPasswordAuthentication
 
 __author__ = "Kavita Rege"
 

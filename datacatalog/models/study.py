@@ -25,7 +25,6 @@ Module containing the Study entity
 import logging
 
 from flask import url_for
-
 from solrorm import (
     SolrAutomaticQuery,
     SolrBooleanField,
@@ -35,8 +34,8 @@ from solrorm import (
     SolrIntField,
     SolrTextField,
 )
-from . import EntityWithSlugs
-from . import json_ld
+
+from . import EntityWithSlugs, json_ld
 
 logger = logging.getLogger(__name__)
 

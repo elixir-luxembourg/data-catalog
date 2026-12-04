@@ -4,8 +4,8 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from celery import shared_task
-
 from flask import current_app
+
 from datacatalog.connector.rems_connector import RemsConnector
 
 logger = logging.getLogger(__name__)
@@ -37,7 +37,7 @@ def attach_request_pdf(
     logger.info("Generating request PDF for application %s", application_id)
 
     # Import lazily so missing PDF native libraries do not break app startup.
-    from datacatalog.converter.pdf_converter import to_pdf, merge, render_form
+    from datacatalog.converter.pdf_converter import merge, render_form, to_pdf
 
     connector = None
     tmp_path = None

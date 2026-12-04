@@ -17,8 +17,8 @@ import logging
 
 from flask_login import current_user
 
-from .download_handler import DownloadHandler
 from ..exceptions import DownloadsHandlerLinksException
+from .download_handler import DownloadHandler
 
 logger = logging.getLogger(__name__)
 

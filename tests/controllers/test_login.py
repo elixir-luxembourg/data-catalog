@@ -19,8 +19,8 @@
 from flask import url_for
 from flask_login import current_user
 
-from tests.base_test import BaseTest
 from datacatalog import app
+from tests.base_test import BaseTest
 
 
 class TestLogin(BaseTest):

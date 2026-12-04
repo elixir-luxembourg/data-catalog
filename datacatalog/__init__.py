@@ -32,15 +32,15 @@ from typing import Optional
 
 import jinja2
 import ldap
-
-from flask import Flask, request, redirect, url_for
+from flask import Flask, redirect, request, url_for
 from flask_assets import Environment
 from flask_caching import Cache
 from flask_login import LoginManager, current_user
 from flask_mail import Mail
-from datacatalog.reverse_proxy_fix import ReverseProxyPrefixFix
 from flask_wtf.csrf import CSRFProtect
 from webassets.loaders import PythonLoader as PythonAssetsLoader
+
+from datacatalog.reverse_proxy_fix import ReverseProxyPrefixFix
 
 from . import assets, settings
 from .exceptions import DownloadsHandlerLinksException
@@ -182,6 +182,7 @@ def get_downloads_handler():
     if app.config.get("DOWNLOADS_HANDLER") == "LFT":
         try:
             from lftclient import LFTClient
+
             from .storage_handler.lft_handler import LFTStorageHandler
 
             lft_config = app.config.get("LFT_CONFIG")
@@ -438,14 +439,14 @@ def inject_access_handler():
 
 # Import all controllers so that routes can be resolved
 from . import controllers  # noqa: E402
-
-# Import to register filter
-from .storage_handler import all_handlers  # noqa: E402
-from .exporter.export_models import warn_about_incomplete_export_settings  # noqa: E402
 from .exporter.dcat_ap_lu_catalog import (  # noqa: E402
     catalog_profile_name,
     warn_about_incomplete_catalog_settings,
 )
+from .exporter.export_models import warn_about_incomplete_export_settings  # noqa: E402
+
+# Import to register filter
+from .storage_handler import all_handlers  # noqa: E402
 
 warn_about_incomplete_export_settings(app)
 warn_about_incomplete_catalog_settings(app)

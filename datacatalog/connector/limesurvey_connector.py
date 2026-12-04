@@ -27,13 +27,13 @@ import json
 import logging
 from typing import Generator
 
+from ..models.dataset import Dataset
 from .entities_connector import ImportEntitiesConnector
 from .limesurveyrc2api import (
-    LimeSurveyRemoteControl2API,
     CompletionStatus,
+    LimeSurveyRemoteControl2API,
     ResponsesType,
 )
-from ..models.dataset import Dataset
 
 logger = logging.getLogger(__name__)
 

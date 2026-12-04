@@ -17,10 +17,10 @@ import logging
 
 from flask_login import current_user
 
-from tests.base_test import BaseTest
-from datacatalog import get_access_handler, app
+from datacatalog import app, get_access_handler
 from datacatalog.acces_handler.email_handler import EmailAccessHandler
 from datacatalog.acces_handler.rems_handler import RemsAccessHandler
+from tests.base_test import BaseTest
 
 logger = logging.getLogger(__name__)
 

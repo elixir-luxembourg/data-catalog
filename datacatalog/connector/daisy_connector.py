@@ -28,17 +28,17 @@ Module containing the DaisyConnector class
 import json
 import logging
 from json import JSONDecodeError
-from typing import Type, Generator
+from typing import Generator, Type
 
 import requests
+from solrorm import SolrEntity
 
-from .dats_connector import DATSConnector
-from .entities_connector import ImportEntitiesConnector
 from ..models.contact import Contact
 from ..models.dataset import Dataset
 from ..models.project import Project
 from ..models.study import Study
-from solrorm import SolrEntity
+from .dats_connector import DATSConnector
+from .entities_connector import ImportEntitiesConnector
 
 __author__ = "Valentin Grouès"
 

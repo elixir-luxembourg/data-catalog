@@ -104,7 +104,7 @@ datacatalog = [
 line-length = 88
 
 [tool.ruff.lint]
-select = ["E", "F", "W"]
+select = ["E", "F", "W", "I"]
 
 [tool.ruff.lint.pycodestyle]
 # The formatter wraps at 88; E501 only flags lines it cannot wrap (long strings, URLs).

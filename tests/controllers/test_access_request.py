@@ -23,11 +23,11 @@ from unittest.mock import patch
 from flask import url_for
 from flask_login import AnonymousUserMixin
 
-from tests.base_test import BaseTest
 from datacatalog import app, mail
 from datacatalog.acces_handler.email_handler import EmailAccessHandler
 from datacatalog.models.dataset import Dataset
 from datacatalog.models.user import User
+from tests.base_test import BaseTest
 
 app.testing = True
 

@@ -27,11 +27,11 @@ REST endpoints:
 
 import logging
 
-from flask import abort, jsonify, request, Response
+from flask import Response, abort, jsonify, request
 from flask_login import current_user, login_required
 
 from .. import app, csrf, get_access_handler, get_downloads_handler
-from ..exceptions import DownloadsHandlerLinksException, AuthenticationException
+from ..exceptions import AuthenticationException, DownloadsHandlerLinksException
 
 __author__ = "Valentin Grouès"
 

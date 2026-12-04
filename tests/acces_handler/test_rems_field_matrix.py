@@ -57,8 +57,10 @@ from datacatalog.acces_handler.rems_handler import (
 from datacatalog.connector.rems_client import (
     CatalogueItem,
     Form,
-    FormField as RemsFormField,
     Resource,
+)
+from datacatalog.connector.rems_client import (
+    FormField as RemsFormField,
 )
 from datacatalog.converter.pdf_converter import render_form
 from datacatalog.exporter.rems_pdf_exporter import build_payload, resolve_field_value

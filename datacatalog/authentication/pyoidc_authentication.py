@@ -5,27 +5,25 @@ from typing import Optional
 from urllib.parse import urlencode
 
 import requests
-from flask import session, redirect, flash, request, url_for, Response
+from flask import Response, flash, redirect, request, session, url_for
 from flask_login import logout_user
-
 from oic import rndstr
 from oic.exception import MessageException
-from oic.oauth2 import GrantError, ErrorResponse
+from oic.oauth2 import ErrorResponse, GrantError
 from oic.oic import Client, Token
 from oic.oic.message import (
-    RegistrationResponse,
-    TokenErrorResponse,
     AccessTokenResponse,
     OpenIDSchema,
+    RegistrationResponse,
+    TokenErrorResponse,
 )
 from oic.utils.authn.client import CLIENT_AUTHN_METHOD
 
-from . import RemoteAuthentication
-from .pyoidc_views import extract_user, extract_accesses
-from .. import app
+from .. import app, login_manager
 from ..exceptions import AuthenticationException
-from .. import login_manager
 from ..models.user import User
+from . import RemoteAuthentication
+from .pyoidc_views import extract_accesses, extract_user
 
 logger = logging.getLogger(__name__)
 

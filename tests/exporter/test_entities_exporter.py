@@ -16,12 +16,13 @@
 
 import requests_mock
 
-from datacatalog.settings import TestConfig
-from datacatalog.connector.rems_connector import RemsConnector
+from datacatalog.connector.rems_connector import (
+    CatalogueItemDoesntExistException,
+    RemsConnector,
+)
 from datacatalog.exporter.entities_exporter import EntitiesExporter
 from datacatalog.models.dataset import Dataset
-from datacatalog.connector.rems_connector import CatalogueItemDoesntExistException
-
+from datacatalog.settings import TestConfig
 from tests.base_test import BaseTest
 
 __author__ = "Nirmeen Sallam"

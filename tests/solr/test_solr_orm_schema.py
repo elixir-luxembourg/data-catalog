@@ -20,9 +20,9 @@ from datetime import date, datetime, timedelta, timezone
 
 import pytest
 import requests
+from solrorm.orm import _SOLR_JSON_ENCODER
 
 from datacatalog import app
-from solrorm.orm import _SOLR_JSON_ENCODER
 from tests.base_test import BaseTest
 
 __author__ = "Nirmeen Sallam"

@@ -28,10 +28,11 @@ Module containing the JsonConnector class
 import json
 import logging
 from math import isnan
-from typing import Type, Generator
+from typing import Generator, Type
+
+from solrorm import SolrEntity
 
 from .entities_connector import ImportEntitiesConnector
-from solrorm import SolrEntity
 
 __author__ = "Valentin Grouès"
 

@@ -17,12 +17,13 @@
 #  along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 
-from tests.base_test import BaseTest
-from unittest import mock
 from mimetypes import guess_type
+from unittest import mock
+
 from datacatalog.connector.file_storage_connectors.webdav_file_connector import (
     WebdavFileStorageConnector,
 )
+from tests.base_test import BaseTest
 
 __author__ = "Francois Ancien"
 

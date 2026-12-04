@@ -20,36 +20,36 @@ import datetime
 from io import BytesIO
 from unittest.mock import MagicMock
 
+import requests_mock
 from flask_login import current_user
 from flask_wtf import FlaskForm
 from flask_wtf.file import FileAllowed
-import requests_mock
 from werkzeug.datastructures import FileStorage, ImmutableMultiDict
 from wtforms import (
-    StringField,
-    TextAreaField,
-    FileField,
     DateField,
+    FileField,
     SelectField,
     SelectMultipleField,
+    StringField,
+    TextAreaField,
 )
-from wtforms.validators import DataRequired, Optional
 from wtforms.fields import EmailField
+from wtforms.validators import DataRequired, Optional
 
 from datacatalog import app
-from datacatalog.settings import TestConfig
 from datacatalog.acces_handler.access_handler import ApplicationState
 from datacatalog.acces_handler.rems_handler import (
     AttachmentFieldBuilder,
     RemsAccessHandler,
 )
-from datacatalog.models.dataset import Dataset
 from datacatalog.connector.rems_client import (
-    Form,
     CatalogueItem,
+    Form,
     Resource,
     ResourceLicense,
 )
+from datacatalog.models.dataset import Dataset
+from datacatalog.settings import TestConfig
 from tests.base_test import BaseTest
 
 __author__ = "Nirmeen Sallam"

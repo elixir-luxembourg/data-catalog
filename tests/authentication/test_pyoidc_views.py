@@ -19,22 +19,22 @@
 from time import time
 from unittest.mock import MagicMock, patch
 
-from flask import url_for, session, current_app
+from flask import current_app, session, url_for
 from flask_login import current_user
 from oic.oauth2 import ErrorResponse
-from oic.oic import OpenIDSchema, IdToken
+from oic.oic import IdToken, OpenIDSchema
 from oic.oic.message import (
-    AuthorizationResponse,
+    AccessTokenResponse,
     AuthorizationErrorResponse,
     AuthorizationRequest,
-    AccessTokenResponse,
+    AuthorizationResponse,
     JasonWebToken,
 )
 
 import datacatalog
 from datacatalog import app
 from datacatalog.authentication.pyoidc_authentication import PyOIDCAuthentication
-from datacatalog.authentication.pyoidc_views import pyoidc_logged_out, authz
+from datacatalog.authentication.pyoidc_views import authz, pyoidc_logged_out
 from datacatalog.exceptions import AuthenticationException
 from tests.base_test import BaseTest
 

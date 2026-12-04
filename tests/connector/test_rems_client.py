@@ -4,16 +4,16 @@ import pytest
 import requests
 
 from datacatalog.connector.rems_client import (
-    Resource,
+    AcceptLicensesCommand,
+    Application,
+    CatalogueItem,
+    CreateApplicationCommand,
+    CreateApplicationResponse,
     CreateResourceCommand,
     CreateResponse,
-    AcceptLicensesCommand,
-    SaveDraftCommand,
-    CreateApplicationCommand,
     Form,
-    CatalogueItem,
-    Application,
-    CreateApplicationResponse,
+    Resource,
+    SaveDraftCommand,
     SuccessResponse,
 )
 

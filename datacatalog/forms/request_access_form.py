@@ -24,7 +24,7 @@ Form to request access to an entity
 import logging
 
 from flask_wtf import FlaskForm, RecaptchaField
-from wtforms import StringField, validators, TextAreaField, SubmitField
+from wtforms import StringField, SubmitField, TextAreaField, validators
 from wtforms.fields import EmailField
 
 logger = logging.getLogger(__name__)

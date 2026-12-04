@@ -24,8 +24,9 @@ Package containing SolrEntity subclasses and corresponding SolrQuery subclasses
 
 import logging
 
-from .. import app
 from solrorm import SolrField, SolrQuery
+
+from .. import app
 
 # installs the attachment helpers on solrorm's SolrEntity for every model
 from . import entity_attachments  # noqa: F401

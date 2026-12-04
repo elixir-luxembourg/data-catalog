@@ -26,7 +26,7 @@ It is used to handle pagination in jinja templates.
 
 import logging
 from math import ceil
-from typing import Optional, Generator
+from typing import Generator, Optional
 
 __author__ = "Valentin Grouès"
 

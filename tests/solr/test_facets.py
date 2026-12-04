@@ -16,11 +16,11 @@
 #  You should have received a copy of the GNU Affero General Public License
 #  along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-from tests.base_test import BaseTest
+from solrorm import Facet, FacetRange, Range
 
 from datacatalog import app
 from datacatalog.models.dataset import Dataset
-from solrorm import Facet, FacetRange, Range
+from tests.base_test import BaseTest
 
 __author__ = "Nirmeen Sallam"
 

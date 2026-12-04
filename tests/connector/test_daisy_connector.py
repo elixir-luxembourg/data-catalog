@@ -16,7 +16,7 @@ import json
 #
 #  You should have received a copy of the GNU Affero General Public License
 #  along with this program.  If not, see <https://www.gnu.org/licenses/>.
-from unittest.mock import patch, Mock
+from unittest.mock import Mock, patch
 
 from datacatalog import app
 from datacatalog.connector.daisy_connector import DaisyConnector

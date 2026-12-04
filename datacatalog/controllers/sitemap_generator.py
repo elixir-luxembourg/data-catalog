@@ -26,9 +26,9 @@ import os
 from typing import Type
 
 import flask.wrappers
-from flask import url_for, render_template, make_response, request
-
+from flask import make_response, render_template, request, url_for
 from solrorm import SolrEntity
+
 from .. import app
 from ..exporter.export_models import enabled_export_models
 from ..urls import base_url

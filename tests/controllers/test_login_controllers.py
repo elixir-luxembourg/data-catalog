@@ -16,14 +16,15 @@
 #  You should have received a copy of the GNU Affero General Public License
 #  along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-from flask import session, current_app, url_for
 from unittest.mock import MagicMock, patch
+
+from flask import current_app, session, url_for
 
 from datacatalog import ldap
 from datacatalog.authentication.ldap_authentication import (
     LDAPUserPasswordAuthentication,
 )
-from datacatalog.controllers.login_controllers import load_user, save_user, login
+from datacatalog.controllers.login_controllers import load_user, login, save_user
 from datacatalog.exceptions import AuthenticationException
 from tests.base_test import BaseTest
 

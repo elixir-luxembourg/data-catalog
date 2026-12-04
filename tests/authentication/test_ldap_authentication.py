@@ -18,12 +18,12 @@
 
 from unittest.mock import MagicMock, patch
 
-from datacatalog.exceptions import AuthenticationException
-from tests.base_test import BaseTest
 from datacatalog import ldap
 from datacatalog.authentication.ldap_authentication import (
     LDAPUserPasswordAuthentication,
 )
+from datacatalog.exceptions import AuthenticationException
+from tests.base_test import BaseTest
 
 __author__ = "Nirmeen Sallam"
 

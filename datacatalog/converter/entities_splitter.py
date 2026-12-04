@@ -21,10 +21,11 @@ from datetime import datetime
 from math import isnan
 from typing import TextIO
 
+from solrorm.entity import DATETIME_FORMAT, DATETIME_FORMAT_NO_MICRO
+
 from datacatalog.models.dataset import Dataset
 from datacatalog.models.project import Project
 from datacatalog.models.study import Study
-from solrorm.entity import DATETIME_FORMAT, DATETIME_FORMAT_NO_MICRO
 
 logger = logging.getLogger(__name__)
 LOREM = """

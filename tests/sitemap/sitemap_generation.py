@@ -24,9 +24,9 @@ from datacatalog.connector.geostudies_connector import GEOStudiesConnector
 from datacatalog.connector.json_connector import JSONConnector
 from datacatalog.controllers.sitemap_generator import (
     generate_sitemap,
-    get_single_arg_url,
-    get_multi_arg_url,
     get_dynamic_url,
+    get_multi_arg_url,
+    get_single_arg_url,
 )
 from datacatalog.importer.entities_importer import EntitiesImporter
 from datacatalog.models.dataset import Dataset

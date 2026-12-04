@@ -26,8 +26,8 @@ HTML endpoints:
 import logging
 from typing import Optional
 
-from flask import render_template, flash, redirect, url_for, Response, session
-from flask_login import logout_user, login_user, login_required, current_user
+from flask import Response, flash, redirect, render_template, session, url_for
+from flask_login import current_user, login_required, login_user, logout_user
 
 from .. import app, login_manager, public_route
 from ..authentication import LoginType

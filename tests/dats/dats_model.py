@@ -26,10 +26,10 @@ import os
 from os import listdir
 from os.path import isfile, join
 
+from datsvalidator.datsvalidator import validate_instance
 from jsonschema import Draft7Validator
 
 from datacatalog import app
-from datsvalidator.datsvalidator import validate_instance
 
 logging.basicConfig(filename="json_validation.log", level=logging.INFO)
 logger = logging.getLogger(__name__)

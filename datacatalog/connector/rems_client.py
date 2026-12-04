@@ -1,7 +1,7 @@
-from typing import List, Optional, Dict, Any, Union
-import os
-
 import mimetypes
+import os
+from typing import Any, Dict, List, Optional, Union
+
 import requests
 from pydantic import BaseModel, Field
 

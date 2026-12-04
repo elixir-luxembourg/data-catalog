@@ -28,9 +28,6 @@
 import logging
 import re
 
-from . import EntityWithSlugs
-from . import json_ld
-from .contact import Contact
 from solrorm import (
     SolrAutomaticQuery,
     SolrDateTimeField,
@@ -40,6 +37,9 @@ from solrorm import (
     SolrJsonField,
     SolrTextField,
 )
+
+from . import EntityWithSlugs, json_ld
+from .contact import Contact
 
 logger = logging.getLogger(__name__)
 

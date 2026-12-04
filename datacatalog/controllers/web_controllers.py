@@ -32,31 +32,41 @@ import re
 from typing import List, Optional, Tuple
 
 from flask import (
-    render_template,
-    flash,
-    redirect,
-    url_for,
-    request,
-    Response,
     Request,
-    send_from_directory,
-    make_response,
+    Response,
     abort,
+    flash,
+    make_response,
+    redirect,
+    render_template,
+    request,
+    send_from_directory,
+    url_for,
 )
 from flask_login import current_user, login_required
 from flask_wtf.csrf import CSRFError
 from slugify import slugify
+from solrorm import (
+    Facet,
+    SolrEntity,
+    SolrQuery,
+    SolrQueryException,
+    escape_solr_value,
+)
+from solrorm.orm import fuzzy_search_suffix
 from werkzeug.wrappers import response
 
-from .. import login_manager, get_access_handler, app
+from datacatalog.models.dataset import StudyDataset
+
+from .. import app, get_access_handler, login_manager
 from ..acces_handler.access_handler import ApplicationState
 from ..acces_handler.rems_handler import RemsAccessHandler
+from ..authentication.identity_claims import extract_identity_claims
 from ..exceptions import (
-    CouldNotCloseApplicationException,
     AuthenticationException,
+    CouldNotCloseApplicationException,
     DataCatalogException,
 )
-from ..authentication.identity_claims import extract_identity_claims
 from ..exporter.dcat_ap_lu_catalog import (
     CATALOG_EXPORTERS,
     CATALOG_MODELS,
@@ -71,15 +81,6 @@ from ..exporter.export_models import (
     export_models_for,
 )
 from ..pagination import Pagination
-from solrorm import (
-    Facet,
-    SolrEntity,
-    SolrQuery,
-    SolrQueryException,
-    escape_solr_value,
-)
-from solrorm.orm import fuzzy_search_suffix
-from datacatalog.models.dataset import StudyDataset
 
 logger = logging.getLogger(__name__)
 

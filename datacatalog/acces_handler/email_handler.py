@@ -18,10 +18,10 @@ from flask import url_for
 from flask_login import current_user
 from flask_mail import Message
 
-from .access_handler import AccessHandler
 from .. import app, mail
 from ..forms.request_access_form import RequestAccess
 from ..models.user import User
+from .access_handler import AccessHandler
 
 logger = logging.getLogger(__name__)
 

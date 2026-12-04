@@ -18,6 +18,8 @@
 import json
 import os
 
+from solrorm import SolrJsonField
+
 from datacatalog import app
 from datacatalog.connector.dats_connector import DATSConnector
 from datacatalog.connector.geostudies_connector import GEOStudiesConnector
@@ -26,7 +28,6 @@ from datacatalog.importer.entities_importer import EntitiesImporter
 from datacatalog.models.dataset import Dataset
 from datacatalog.models.project import Project
 from datacatalog.models.study import Study
-from solrorm import SolrJsonField
 from tests.base_test import BaseTest, get_resource_path
 
 __author__ = "Valentin Grouès"

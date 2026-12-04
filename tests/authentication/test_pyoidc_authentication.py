@@ -18,10 +18,9 @@
 
 from unittest.mock import MagicMock, patch
 
-from datacatalog.authentication.pyoidc_authentication import PyOIDCAuthentication
 from datacatalog import app
+from datacatalog.authentication.pyoidc_authentication import PyOIDCAuthentication
 from tests.base_test import BaseTest
-
 
 __author__ = "Nirmeen Sallam"
 

@@ -25,11 +25,8 @@ Module containing the Dataset entity
 
 import logging
 from collections import defaultdict
-from dataclasses import dataclass, field, InitVar
+from dataclasses import InitVar, dataclass, field
 
-from . import EntityWithSlugs
-from . import json_ld
-from .. import app, DEFAULT_USE_CONDITIONS_ICONS
 from solrorm import (
     SolrAutomaticQuery,
     SolrBooleanField,
@@ -40,6 +37,9 @@ from solrorm import (
     SolrIntField,
     SolrJsonField,
 )
+
+from .. import DEFAULT_USE_CONDITIONS_ICONS, app
+from . import EntityWithSlugs, json_ld
 
 logger = logging.getLogger(__name__)
 

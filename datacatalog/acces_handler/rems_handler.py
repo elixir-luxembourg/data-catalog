@@ -23,26 +23,26 @@ from flask_login import current_user
 from flask_wtf import FlaskForm
 from flask_wtf.file import FileAllowed
 from wtforms import (
-    StringField,
-    TextAreaField,
-    SubmitField,
     BooleanField,
-    SelectField,
     DateField,
-    FileField,
     FieldList,
+    FileField,
     FormField,
+    SelectField,
+    StringField,
+    SubmitField,
+    TextAreaField,
 )
 from wtforms.fields import EmailField, TelField
-from wtforms.validators import DataRequired, Length, Email, AnyOf, Optional
+from wtforms.validators import AnyOf, DataRequired, Email, Length, Optional
 
-from .access_handler import AccessHandler, ApplicationState, Application
-from .email_handler import EmailAccessHandler
 from .. import app
-from ..connector.rems_connector import RemsConnector, CatalogueItemDoesntExistException
+from ..connector.rems_connector import CatalogueItemDoesntExistException, RemsConnector
 from ..exceptions import CouldNotCloseApplicationException
-from ..forms import MultiCheckboxField
 from ..exporter.rems_pdf_exporter import dispatch as dispatch_pdf
+from ..forms import MultiCheckboxField
+from .access_handler import AccessHandler, Application, ApplicationState
+from .email_handler import EmailAccessHandler
 
 logger = logging.getLogger(__name__)
 

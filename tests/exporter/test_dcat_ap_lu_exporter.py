@@ -23,10 +23,10 @@ from rdflib.namespace import DCAT, DCTERMS, FOAF, RDF, RDFS, SH, SKOS, XSD
 
 from datacatalog import app
 from datacatalog.exporter.dcat_ap_lu_exporter import (
-    DCATAPExporter,
-    DCATAPLUExporter,
     SPDX,
     VCARD,
+    DCATAPExporter,
+    DCATAPLUExporter,
     UnsupportedEntityException,
     parse_byte_size,
     unique_ignoring_case,

@@ -18,21 +18,21 @@
 
 import shutil
 import tempfile
+from io import BytesIO
 from os import path
 from unittest.mock import patch
-from io import BytesIO
 
 import requests_mock
 from werkzeug.datastructures import FileStorage
 
 from datacatalog import app
-from datacatalog.settings import TestConfig
 from datacatalog.acces_handler.rems_handler import FieldBuilder
 from datacatalog.connector.rems_connector import (
-    RemsConnector,
     CatalogueItemDoesntExistException,
+    RemsConnector,
 )
 from datacatalog.models.dataset import Dataset
+from datacatalog.settings import TestConfig
 from tests.base_test import BaseTest
 
 __author__ = "Nirmeen Sallam"

@@ -24,12 +24,12 @@ Package for forms classes
 
 """
 
-from urllib.parse import urlparse, urljoin
+from urllib.parse import urljoin, urlparse
 
-from flask import redirect, request, Response, url_for
+from flask import Response, redirect, request, url_for
 from flask_wtf import FlaskForm
 from markupsafe import Markup
-from wtforms import HiddenField, Field, SelectMultipleField, widgets
+from wtforms import Field, HiddenField, SelectMultipleField, widgets
 
 __author__ = "Valentin Grouès"
 

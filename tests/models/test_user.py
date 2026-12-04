@@ -17,8 +17,8 @@
 #  along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 
-from tests.base_test import BaseTest
 from datacatalog.models.user import User
+from tests.base_test import BaseTest
 
 __author__ = "Nirmeen Sallam"
 

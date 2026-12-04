@@ -28,20 +28,21 @@ Module containing the DATSConnector class
 import json
 import logging
 import os
-from typing import Type, Generator, Dict
 import re
+from typing import Dict, Generator, Type
+
 from dateutil import parser
 from jsonpath_ng import parse
 from slugify import slugify
+from solrorm import SolrEntity
 
-from .entities_connector import ImportEntitiesConnector
 from .. import app
-from ..exceptions import SkipProjectException, SkipEntityException, SkipStudyException
+from ..exceptions import SkipEntityException, SkipProjectException, SkipStudyException
+from ..models.contact import Contact
 from ..models.dataset import Dataset
 from ..models.project import Project
 from ..models.study import Study
-from ..models.contact import Contact
-from solrorm import SolrEntity
+from .entities_connector import ImportEntitiesConnector
 
 __author__ = "Danielle Welter"
 

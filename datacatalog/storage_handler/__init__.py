@@ -15,9 +15,10 @@
 #   You should have received a copy of the GNU Affero General Public License
 #   along with this program.  If not, see <https://www.gnu.org/licenses/>.
 from typing import List
+
+from .. import app
 from .lft_handler import LFTStorageHandler
 from .link_handler import LinkStorageHandler
-from .. import app
 
 all_handlers = [LFTStorageHandler, LinkStorageHandler]
 

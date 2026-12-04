@@ -25,12 +25,14 @@ Module containing the WebdavFileStorageConnector class
 """
 
 import logging
-import requests
 import os
-from requests.exceptions import ConnectTimeout
+from datetime import datetime
 from typing import Optional
 from xml.etree import ElementTree
-from datetime import datetime
+
+import requests
+from requests.exceptions import ConnectTimeout
+
 from .file_storage_connector import FileStorageConnector
 
 __author__ = "Francois Ancien"

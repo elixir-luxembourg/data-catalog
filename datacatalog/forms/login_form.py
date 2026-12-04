@@ -23,7 +23,7 @@ Login form
 
 import logging
 
-from wtforms import StringField, PasswordField, BooleanField
+from wtforms import BooleanField, PasswordField, StringField
 from wtforms.validators import DataRequired, Length
 
 from . import RedirectForm

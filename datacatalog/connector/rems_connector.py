@@ -17,17 +17,18 @@
 
 import logging
 from typing import Dict, List, Optional
+
 import requests
 from flask import url_for
+from solrorm import SolrEntity
 
-from .entities_connector import ExportEntitiesConnector
-from .rems_client import RemsClient
 from .. import app
 from ..exceptions import (
     CouldNotCloseApplicationException,
     CouldNotSubmitApplicationException,
 )
-from solrorm import SolrEntity
+from .entities_connector import ExportEntitiesConnector
+from .rems_client import RemsClient
 
 logger = logging.getLogger(__name__)
 
