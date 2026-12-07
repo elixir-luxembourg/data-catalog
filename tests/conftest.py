@@ -1,8 +1,19 @@
+import os
+
 import pytest
 from pytest_factoryboy import register
 
-from datacatalog.connector.rems_client import Application, RemsClient
-from tests.factories import (
+# The first datacatalog import builds the module-level app with the config named
+# by DATACATALOG_ENV, so the test environment is chosen here, before any of them.
+# Another environment would point the tests at its Solr core and services.
+if os.environ.setdefault("DATACATALOG_ENV", "test") != "test":
+    raise pytest.UsageError(
+        f"DATACATALOG_ENV is {os.environ['DATACATALOG_ENV']!r}: the tests run "
+        "with 'test' only. Unset it or set it to 'test'."
+    )
+
+from datacatalog.connector.rems_client import Application, RemsClient  # noqa: E402
+from tests.factories import (  # noqa: E402
     AcceptLicensesCommandFactory,
     CatalogueItemFactory,
     CreateApplicationCommandFactory,

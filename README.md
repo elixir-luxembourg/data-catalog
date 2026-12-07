@@ -173,6 +173,10 @@ uv run pytest
 Note that a different core is used for tests and will have to be created. By default, it should be called
 datacatalog_test.
 
+The tests run with `DATACATALOG_ENV=test` (set for you when the variable is unset; any other value stops the run).
+Warnings fail the run, except the ones from dependencies listed under `filterwarnings` in `pyproject.toml`.
+The run fails when branch coverage drops below `fail_under` in `pyproject.toml`'s `[tool.coverage.report]`.
+
 ## Background Tasks (Celery)
 
 The application uses Celery with Redis for background task processing.

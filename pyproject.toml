@@ -124,4 +124,38 @@ max-line-length = 120
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "--cov --cov-report term --cov-report xml:coverage.xml --junitxml=report.xml --cov-config=.coveragerc"
+addopts = [
+    "--strict-markers",
+    "--strict-config",
+    "-ra",
+    "--cov",
+    "--cov-report=term",
+    "--cov-report=xml:coverage.xml",
+    "--junitxml=report.xml",
+]
+xfail_strict = true
+# Warnings fail the run; the ignored ones come from dependencies we cannot change.
+filterwarnings = [
+    "error",
+    # webassets 2.0 has non-raw regular expressions; raised when its modules are compiled.
+    "ignore:invalid escape sequence:SyntaxWarning",
+    # pytest-factoryboy's own ListFactory, made for every factory.List of tests/factories.py.
+    "ignore:Using a <class 'list'> as model type:UserWarning",
+    # datsvalidator imports jsonschema's RefResolver.
+    "ignore:jsonschema.RefResolver is deprecated:DeprecationWarning",
+    # oic calls datetime.utcnow().
+    "ignore:datetime.datetime.utcnow\\(\\) is deprecated:DeprecationWarning:oic\\.",
+    # rdflib's JSON-LD parser uses its own ConjunctiveGraph.
+    "ignore:ConjunctiveGraph is deprecated:DeprecationWarning:rdflib\\.",
+]
+
+[tool.coverage.run]
+branch = true
+source = ["datacatalog"]
+# Each machine's own settings, not the project's code (CI copies tests/settings.py.ci there).
+omit = ["datacatalog/settings.py"]
+
+[tool.coverage.report]
+# The full suite's branch coverage, rounded down: raise it when coverage goes up.
+fail_under = 79
+show_missing = true

@@ -385,7 +385,7 @@ class TestConfig(Config):
     DEBUG = True
     ASSETS_DEBUG = True
     TESTING = True
-    CACHE_CONFIG = {"CACHE_TYPE": "null"}
+    CACHE_CONFIG = {"CACHE_TYPE": "NullCache"}
     WTF_CSRF_ENABLED = False
     SOLR_ENDPOINT = "http://localhost:8983/solr"
     SOLR_COLLECTION = "datacatalog_test"

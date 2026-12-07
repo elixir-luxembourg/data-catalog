@@ -40,8 +40,11 @@ class TestDaisyConnector(BaseTest):
         cls.solr_orm.delete_fields()
         cls.solr_orm.create_fields()
 
+    def test_build_all_datasets(self):
+        self.build_and_check_all_datasets()
+
     @patch("datacatalog.connector.daisy_connector.requests.get")
-    def test_build_all_datasets(self, mock_get):
+    def build_and_check_all_datasets(self, mock_get):
         response_content = {
             "$schema": DATS_SCHEMA_DATASET,
             "items": [
@@ -767,7 +770,7 @@ class TestDaisyConnector(BaseTest):
         project = Project.query.get("TESTID")
         self.assertIsNotNone(project)
         self.assertEqual(0, len(project.datasets_entities))
-        datasets = self.test_build_all_datasets()
+        datasets = self.build_and_check_all_datasets()
         datasets[1].save(soft_commit=True)
         project = Project.query.get("TESTID")
         studies = project.studies_entities
