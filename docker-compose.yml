@@ -87,7 +87,7 @@ services:
             start_period: 10s
 
     solr:
-        image: solr:9.9-slim
+        image: solr:9.9.0-slim@sha256:2b9102a37a7b1a835380137e09087125a501278558d050b2d215f3f4d8b2250d
         container_name: datacatalog_solr_dev
         expose:
             - "${SOLR_PORT:-8983}"

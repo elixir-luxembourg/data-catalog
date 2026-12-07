@@ -1,0 +1,36 @@
+name: ESLint
+
+# On pull requests, only when the React components or their tooling change;
+# on every push to main and develop.
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+    paths:
+      - "datacatalog/static/vendor/**"
+      - ".github/workflows/eslint.yml"
+
+concurrency:
+  # A new push to the same branch or pull request cancels the run still going.
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  eslint:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          # Same version as the Dockerfile's NODE_IMAGE
+          node-version: "24.23.0"
+
+      - name: Run ESLint
+        working-directory: datacatalog/static/vendor
+        run: |
+          npm ci
+          npx eslint components/*.jsx
