@@ -55,6 +55,11 @@ Homepage = "https://git-r3lab.uni.lu/core-services/data-catalog"
 [project.entry-points]
 "flask.commands" = { assets = "flask_assets:assets" }
 
+# One uv version for everyone: an older uv rewrites the lock's revision.
+# CI's setup-uv installs this version; keep the Dockerfile's UV_IMAGE on it too.
+[tool.uv]
+required-version = "==0.13.13"
+
 # solrorm is the standalone Solr ORM at github.com/elixir-luxembourg/solrorm
 # (public, Apache-2.0). Pinned to a tag for reproducibility. For local
 # co-development, override with an editable path:

@@ -42,7 +42,8 @@ Local installation of development environment and procedure for docker version a
 ### Requirements
 
 Python 3.12 (pinned in `.python-version`)
-[uv](https://docs.astral.sh/uv/) ≥ 0.8
+[uv](https://docs.astral.sh/uv/) 0.13.13 (pinned by `[tool.uv] required-version` in `pyproject.toml`; another
+version refuses to run; with the standalone installer, `uv self update 0.13.13`)
 Solr ≥ 8.2  
 npm ≥ 7.5.6
 

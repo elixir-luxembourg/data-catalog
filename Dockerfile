@@ -1,10 +1,10 @@
 # syntax=docker/dockerfile:1
 
 # Image versions are pinned to an exact tag and its digest. Keep the uv version
-# the same as the one CI and pyproject.toml ask for.
+# the same as pyproject.toml's [tool.uv] required-version (CI reads it from there).
 ARG PYTHON_IMAGE=python:3.12.16-slim-bookworm@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64
 ARG NODE_IMAGE=node:24.23.0-bookworm-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f
-ARG UV_IMAGE=ghcr.io/astral-sh/uv:0.13.12@sha256:9a080616fc96583cc7014041433121eec66b0e00d255a25b4d9ba81397716fbb
+ARG UV_IMAGE=ghcr.io/astral-sh/uv:0.13.13@sha256:b22461f453ec935bce4a4c3f81f6a0b108868936a28d19ba268187a561bb27af
 
 FROM ${UV_IMAGE} AS uv
 
