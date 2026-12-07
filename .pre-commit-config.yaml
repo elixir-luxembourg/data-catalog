@@ -1,3 +1,16 @@
+# Left alone by every hook: third-party copies (vendored CSS/JS, fonts, images,
+# the DCAT-AP-LU shapes), build output (the webpack bundle), the sitemap the
+# test suite rewrites, and test fixtures (data files and a copy of Solr's
+# default configuration), whose bytes the tests read as they are.
+exclude: |
+  (?x)^(
+    datacatalog/static/public/.*|
+    datacatalog/static/vendor/(tailwindcss|lucide)/.*|
+    datacatalog/static/js/react/bundle\.js|
+    datacatalog/exporter/shapes/dcat_ap_lu_CM_shapes\.ttl|
+    tests/data/.*
+  )$
+
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0
@@ -10,6 +23,8 @@ repos:
       - id: check-added-large-files
       - id: check-merge-conflict
       - id: detect-private-key
+        # Self-signed key of the local docker-compose nginx, made by generate_keys.sh.
+        exclude: ^docker/nginx/nginx-selfsigned\.key$
 
   - repo: https://github.com/gitleaks/gitleaks
     rev: v8.30.1
