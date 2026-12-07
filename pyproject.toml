@@ -72,6 +72,7 @@ solrorm = { git = "https://github.com/elixir-luxembourg/solrorm.git", rev = "682
 [dependency-groups]
 dev = [
     { include-group = "test" },
+    "pre-commit==4.7.0",
     "ruff==0.15.11",
     "ty==0.0.32",
 ]

@@ -1,4 +1,30 @@
 repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-yaml
+      - id: check-toml
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+        args: [--markdown-linebreak-ext=md] # two trailing spaces are a Markdown line break
+      - id: check-added-large-files
+      - id: check-merge-conflict
+      - id: detect-private-key
+
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1
+    hooks:
+      - id: gitleaks
+
+  # Same version as [tool.uv] required-version in pyproject.toml.
+  - repo: https://github.com/astral-sh/uv-pre-commit
+    rev: 0.13.13
+    hooks:
+      - id: uv-lock
+
+  # Ruff runs from the dev group (uv run), not ruff-pre-commit, so pre-commit,
+  # CI and editors use the one version pinned in pyproject.toml. uv run works
+  # in git worktrees, where there is no .venv to call directly.
   - repo: local
     hooks:
       - id: ruff-check
@@ -11,13 +37,10 @@ repos:
         entry: uv run ruff format
         language: system
         types: [python]
-
-  - repo: https://github.com/pre-commit/mirrors-eslint
-    rev: v8.15.0
-    hooks:
+      # ESLint and its React plugin at the versions of package-lock.json, as in
+      # CI; needs npm ci in datacatalog/static/vendor first.
       - id: eslint
-        files: datacatalog/static/vendor/components/.*\.jsx?$
-        types: [file]
-        additional_dependencies:
-          - eslint@8.15.0
-          - eslint-plugin-react@7.29.4
+        name: eslint
+        entry: datacatalog/static/vendor/node_modules/.bin/eslint
+        language: system
+        files: ^datacatalog/static/vendor/components/.*\.jsx?$

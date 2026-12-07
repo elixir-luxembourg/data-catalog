@@ -372,11 +372,15 @@ uv run ruff format .
 uv run ty check
 ```
 
-Install the pre-commit hooks (ruff, ty, eslint):
+Install the pre-commit hooks once per clone (pre-commit comes with the `dev` group):
 
 ```
-uvx pre-commit install
+uv run pre-commit install
 ```
+
+The hooks run ruff, eslint (install the JavaScript dependencies first: `npm ci` in `datacatalog/static/vendor`),
+gitleaks, `uv lock` and the file checks of `pre-commit-hooks`. CI runs ruff and eslint itself.
+`ty` is not a hook yet: it does not pass on the code base today.
 
 ## Manual testing for merge requests
 
