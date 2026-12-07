@@ -106,6 +106,8 @@ coverage.xml
 .hypothesis/
 .mypy_cache/
 .ruff_cache/
+.pytest_cache/
+report*.xml
 
 # Unit test / generated data
 tests/data/datasets_new.json
@@ -143,8 +145,15 @@ celerybeat-schedule
 .env
 
 # virtualenv
+.venv
 venv/
 ENV/
+
+# uv
+.uv-cache/
+
+# Node
+node_modules
 
 # Spyder project settings
 .spyderproject
@@ -161,9 +170,8 @@ datacatalog/static/public/css/common.min.css
 datacatalog/static/public/js/common.min.js
 # Sitemap generated file
 datacatalog/static/public/sitemap.xml
-datacatalog/static/vendor/node_modules
 datacatalog/private
-datacata/static/public/jwks.json
+datacatalog/static/public/jwks.json
 tests/private/
 tests/static/
 datacatalog/oidc.yaml
