@@ -5,3 +5,5 @@
 87d81012af63b8a595b4d2de4307d2a318902c10
 # ruff: pyupgrade rules for Python 3.12 (UP)
 1ce873d8f5a73e053023de6274a9b7d166cd3db0
+# pre-commit: end-of-file and trailing-whitespace fixes
+015e0df22da7eaeede0787e163efc298a93d5c9d
