@@ -17,7 +17,7 @@ This software is behind the following instances:
 Initially launched as the [Translational Data Catalogue](https://github.com/FAIRplus/imi-data-catalogue) under IMI and H2020 initiatives jointly developed through ELIXIR Luxembourg, IMI-FAIRplus and IMI-eTRIKS collaborations. Over time, its development and support have evolved into a broader service now provided by ELIXIR Luxembourg.
 
 ## License
-The code is available under **AGPL-3.0 license**. 
+The code is available under **AGPL-3.0 license**.
 
 ## Table of content
 
@@ -333,10 +333,10 @@ to rebuild and restart the containers
 
 ```
 (local) $ docker-compose exec web /bin/bash
-(web container) $ flask import entities Dats study 
+(web container) $ flask import entities Dats study
 (web container) $ flask import entities Dats project
 (web container) $ flask import entities Dats dataset
- 
+
 
 (PRESS CTRL+D or type: "exit" to exit)
 ```

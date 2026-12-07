@@ -165,7 +165,7 @@ class TestConfig(Config):
 
     # Export entity as dats
     ALLOW_ENTITY_EXPORT = True
-    
+
     DAISY_API_URLS = {'dataset': 'notused', 'project': 'notused'}
     DAISY_VERIFY_SSL = False
 
@@ -179,4 +179,3 @@ class TestConfig(Config):
 
     # For entities attached files
     PUBLIC_FILE_STORAGE_ROOT = "https://webdav.lcsb.uni.lu/public/datacatalog_documents"
-

@@ -9,7 +9,7 @@ services:
             - static_files:/code/datacatalog/static/
         expose:
             - '${WEB_INTERNAL_PORT:-5000}'
-        command: > 
+        command: >
             gunicorn --reload
             --workers ${GUNICORN_DEV_WORKERS:-1}
             --timeout ${GUNICORN_TIMEOUT:-600}
