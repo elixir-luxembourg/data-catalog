@@ -3,6 +3,26 @@ name: build & push Docker image to GHCR
 on:
   push:
     branches: [main, develop]
+    # A version tag (v3.0) publishes the image as 3.0.
+    tags: ["v*"]
+  pull_request:
+    branches: [main, develop]
+    # On a pull request the image is only built, never pushed, so that a broken
+    # Dockerfile shows before the merge.
+    paths:
+      - Dockerfile
+      - .dockerignore
+      - pyproject.toml
+      - uv.lock
+      - datacatalog/static/vendor/package.json
+      - datacatalog/static/vendor/package-lock.json
+      - .github/workflows/docker-publish.yml
+
+concurrency:
+  # Runs of the same branch or tag queue rather than overlap, so an older build
+  # can never overwrite a moving tag after a newer one. They are not cancelled.
+  group: docker-publish-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   build-and-push:
@@ -16,29 +36,41 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
       - name: Log in to GitHub Container Registry
-        uses: docker/login-action@v3
+        if: github.event_name == 'push'
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Set image name and tag
-        id: vars
-        run: |
-          IMAGE_NAME=ghcr.io/${{ github.repository }}
-          if [[ "${GITHUB_REF}" == refs/heads/develop ]]; then
-            echo "tag=unstable" >> $GITHUB_OUTPUT
-          elif [[ "${GITHUB_REF}" == refs/heads/main ]]; then
-            echo "tag=latest" >> $GITHUB_OUTPUT
-          fi
-          echo "image_name=${IMAGE_NAME}" >> $GITHUB_OUTPUT
+      - name: Image tags and labels
+        id: meta
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
+        with:
+          images: ghcr.io/${{ github.repository }}
+          # develop: unstable and unstable-<short sha>; main: latest and
+          # latest-<short sha>; a v* tag: the version without its "v".
+          # A pull request gets no tag, as it is not pushed.
+          flavor: |
+            latest=false
+          tags: |
+            type=raw,value=unstable,enable=${{ github.ref == 'refs/heads/develop' }}
+            type=sha,prefix=unstable-,format=short,enable=${{ github.ref == 'refs/heads/develop' }}
+            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
+            type=sha,prefix=latest-,format=short,enable=${{ github.ref == 'refs/heads/main' }}
+            type=match,pattern=v(.*),group=1
 
-      - name: Build Docker image
-        run: |
-          cp datacatalog/settings.py.template datacatalog/settings.py && docker build -t ${{ steps.vars.outputs.image_name }}:${{ steps.vars.outputs.tag }} .
-
-
-      - name: Push Docker image(s)
-        run: |
-          docker push ${{ steps.vars.outputs.image_name }}:${{ steps.vars.outputs.tag }}
+      - name: Build and push
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          platforms: linux/amd64
+          push: ${{ github.event_name == 'push' }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
