@@ -114,6 +114,11 @@ line-length = 88
 # unittest.TestCase style, which PT does not fit).
 select = ["E", "F", "W", "I", "B", "UP", "S"]
 
+[tool.ruff.lint.isort]
+# datacatalog/settings.py is not in the repository: without this, a checkout
+# lacking it sorts datacatalog.settings as a third-party import.
+known-first-party = ["datacatalog", "tests"]
+
 [tool.ruff.lint.pycodestyle]
 # The formatter wraps at 88; E501 only flags lines it cannot wrap (long strings, URLs).
 max-line-length = 120
