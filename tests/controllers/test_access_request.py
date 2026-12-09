@@ -71,6 +71,27 @@ class TestAccessRequest(BaseTest):
             self.assertEqual(rv.status_code, 302)
             self.assertIn(url_for("login"), rv.location)
 
+    def test_request_access_description_names_the_configured_catalogue(self):
+        app.config["ACCESS_HANDLERS"] = {"dataset": "Email"}
+        app.config["REQUIRE_LOGIN_ACCESS_REQUEST"] = False
+        with patch.dict(app.config, {"TITLE": "Test Catalogue"}):
+            with app.test_client() as client:
+                rv = client.get(
+                    url_for(
+                        "request_access",
+                        entity_name="dataset",
+                        entity_id=self.dataset_id,
+                    )
+                )
+        self.assertEqual(rv.status_code, 200)
+        html = rv.data.decode("utf-8")
+        self.assertIn(
+            '<meta property="og:description" content="Submit a request to access the '
+            'dataset &#39;Great dataset!&#39; via the Test Catalogue.">',
+            html,
+        )
+        self.assertNotIn("via the ELIXIR Luxembourg Data Catalogue", html)
+
     def test_email_form_drops_recaptcha_for_logged_in_user(self):
         dataset = Dataset.query.get(self.dataset_id)
         with app.test_request_context():

@@ -244,9 +244,39 @@ class TestWebControllers(BaseTest):
         self.assertIn(
             f">Cited dataset</i> ({dataset.id}) [Dataset record]. {record_url}", html
         )
+        citation = re.search(
+            r'<blockquote id="citation-text"[^>]*>(.*?)</blockquote>', html, re.S
+        ).group(1)
+        self.assertTrue(citation.strip().startswith("ELIXIR Luxembourg. ("))
         self.assertNotIn("[Data set]", html)
         self.assertIn('href="#use-conditions-fields"', html)
         self.assertIn('id="use-conditions-fields"', html)
+
+    def test_entity_details_citation_replaced_by_a_plugin(self):
+        dataset = Dataset(title="Plugin cited dataset", entity_id="plugin-cited")
+        dataset.save()
+        self.solr_orm.commit()
+        plugin_templates = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, plugin_templates)
+        with open(path.join(plugin_templates, "dataset_citation.html"), "w") as f:
+            f.write("Plugin Consortium. {{ dataset.title }}.")
+        original_loader = app.jinja_loader
+        app.jinja_loader = jinja2.ChoiceLoader(
+            [jinja2.FileSystemLoader(plugin_templates), original_loader]
+        )
+        self.addCleanup(app.jinja_env.cache.clear)
+        self.addCleanup(setattr, app, "jinja_loader", original_loader)
+        with self.client as client:
+            response = client.get(
+                url_for("entity_details", entity_name="dataset", entity_id=dataset.id)
+            )
+        self.assert200(response)
+        citation = re.search(
+            r'<blockquote id="citation-text"[^>]*>(.*?)</blockquote>',
+            response.data.decode("utf-8"),
+            re.S,
+        ).group(1)
+        self.assertEqual("Plugin Consortium. Plugin cited dataset.", citation.strip())
 
     def test_entity_details_citation_without_use_conditions_has_no_link(self):
         dataset = Dataset(title="Dataset without conditions", entity_id="no-conditions")
@@ -609,6 +639,37 @@ class TestWebControllers(BaseTest):
             identical_text = get_clean_html_body(client.get(f"/e/study/{identical.id}"))
         self.assertIn("Acronym: LSN", distinct_text)
         self.assertNotIn("Acronym:", identical_text)
+
+    def test_dataset_without_study_nor_samples_type_has_no_samples_type_label(self):
+        dataset = Dataset(title="Dataset without study", entity_id="no-study")
+        dataset.version = "1"
+        dataset.save()
+        self.solr_orm.commit()
+        with self.client as client:
+            response = client.get(
+                url_for("entity_details", entity_name="dataset", entity_id=dataset.id)
+            )
+        self.assert200(response)
+        clean_text = get_clean_html_body(response)
+        self.assertIn("General information", clean_text)
+        self.assertNotIn("Type of samples collected", clean_text)
+
+    def test_dataset_without_samples_type_shows_the_samples_type_of_its_study(self):
+        dataset = Dataset(title="Dataset of a study", entity_id="study-dataset")
+        dataset.save()
+        study = Study("Study with samples")
+        study.samples_type = ["Blood"]
+        study.datasets = [dataset.id]
+        study.save()
+        self.solr_orm.commit()
+        with self.client as client:
+            response = client.get(
+                url_for("entity_details", entity_name="dataset", entity_id=dataset.id)
+            )
+        self.assert200(response)
+        clean_text = get_clean_html_body(response)
+        self.assertIn("Type of samples collected", clean_text)
+        self.assertIn("Blood", clean_text)
 
     def test_entity_details_deprecated_dataset_not_indexed(self):
         dataset = Dataset("Deprecated Test Dataset")

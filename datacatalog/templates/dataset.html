@@ -249,7 +249,7 @@
         </section>
       {% endif %}
       {% if not is_deprecated %}
-        {% if dataset.version or dataset.dataset_created or dataset.dataset_modified or dataset.data_standards or dataset.data_types or dataset.samples_type or study.samples_type or dataset.samples_number or dataset.disease or dataset.treatment_category or dataset.treatment_name %}
+        {% if dataset.version or dataset.dataset_created or dataset.dataset_modified or dataset.data_standards or dataset.data_types or dataset.samples_type or (study and study.samples_type) or dataset.samples_number or dataset.disease or dataset.treatment_category or dataset.treatment_name %}
         {{ macros.start_panel("General information", "general", expanded=True) }}
         <div class="mb-4 flex flex-wrap gap-x-12 gap-y-4">
           {% if dataset.version %}
@@ -287,7 +287,7 @@
         {{ macros.show_field_list(dataset.data_types, "Data types", facet_url=facets_url.data_types) }}
         {% if dataset.samples_type %}
           {{ macros.show_field_text(dataset.samples_type, "Type of samples collected", list=True, facet_url=facets_url.samples_type) }}
-        {% else %}
+        {% elif study and study.samples_type %}
           {{ macros.show_field_text(study.samples_type, "Type of samples collected", list=True) }}
         {% endif %}
         {{ macros.show_field_text(dataset.samples_number, "Number of samples collected", facet_url=facets_url.samples_number) }}
@@ -473,7 +473,7 @@
             <div class="relative">
                 <blockquote id="citation-text"
                             class="border border-sky-300 bg-sky-50 px-4 py-3 pr-12 text-sm leading-relaxed text-blue-900 lg:text-base">
-                    ELIXIR Luxembourg. ({{ dataset.dataset_created.year if dataset.dataset_created else 'n.d.' }}). <i style="margin-right: 0.15em">{{ dataset.title }}</i> ({{ dataset.id }}) [Dataset record]. {{ url_for('entity_details', entity_name='dataset', entity_id=dataset.id, _external=True) }}
+                    {% include ['dataset_citation.html', 'dataset_citation_default.html'] %}
                 </blockquote>
                 <button type="button" id="copy-btn" aria-label="Copy citation"
                         class="absolute right-2 top-2 inline-flex items-center justify-center gap-1.5 border border-sky-300 bg-white px-2 py-1 text-xs font-medium text-blue-900 transition-colors hover:border-blue-900 hover:bg-blue-900 hover:text-white focus:outline-none focus:ring-2 focus:ring-blue-900 focus:ring-offset-2">

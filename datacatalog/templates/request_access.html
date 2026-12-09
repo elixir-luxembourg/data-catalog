@@ -5,7 +5,7 @@
 {% block meta %}
 {{ super() }}
 <meta property="og:title" content="Request Access to {{ entity_title }}">
-<meta property="og:description" content="Submit a request to access the dataset {{ entity_title }} via the ELIXIR Luxembourg Data Catalogue.">
+<meta property="og:description" content="Submit a request to access the dataset {{ entity_title }} via the {{ config.get('TITLE') }}.">
 {% endblock %}
 
 {% block title %}{% endblock %}
