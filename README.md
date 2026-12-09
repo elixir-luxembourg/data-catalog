@@ -386,6 +386,16 @@ The hooks run ruff, eslint (install the JavaScript dependencies first: `npm ci` 
 gitleaks, `uv lock` and the file checks of `pre-commit-hooks`. CI runs ruff and eslint itself.
 `ty` is not a hook yet: it does not pass on the code base today.
 
+### Dependency updates
+
+[Renovate](https://docs.renovatebot.com/) runs from the `Renovate` workflow (`.github/workflows/renovate.yml`) every
+weekday morning, with the configuration in `renovate.json`, and opens pull requests into `develop`: security fixes at
+once (labelled `security`), the minor and patch updates as one group on the first Monday of the month, each major
+update on its own. Python packages, the npm packages of `datacatalog/static/vendor`, pre-commit hooks, container
+images (pinned by digest) and GitHub Actions are covered; uv, Node.js and Solr move everywhere they appear in one pull
+request. Nothing is merged automatically. Its dependency dashboard is an issue of the repository. To run it now:
+Actions, `Renovate`, "Run workflow".
+
 ## Manual testing for merge requests
 
 Use the [manual testing checklist](./MANUAL_TESTING.md) for every merge request merged to `main`.

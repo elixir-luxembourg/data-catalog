@@ -1,0 +1,85 @@
+name: Renovate
+
+# Renovate run from this repository's CI, with no hosted app: it reads
+# renovate.json from the default branch and opens the update pull requests.
+# It runs every weekday morning so that security fixes come at once;
+# renovate.json's schedule keeps the routine updates to the first Monday of
+# the month.
+on:
+  schedule:
+    - cron: "17 5 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      repository_cache:
+        description: Renovate's repository cache
+        type: choice
+        default: enabled
+        options:
+          - enabled
+          - disabled
+          - reset
+
+# One run at a time; a run never cancels the one still going.
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  # Where Renovate keeps its repository cache (not prefixed RENOVATE_: the
+  # action passes those to Renovate as settings).
+  REPOSITORY_CACHE_DIRECTORY: /tmp/renovate/cache/renovate/repository
+
+jobs:
+  renovate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check the token is set
+        # The workflow's own GITHUB_TOKEN cannot do it: pull requests it opens
+        # start no CI run, and it cannot change files under .github/workflows.
+        env:
+          RENOVATE_TOKEN: ${{ secrets.RENOVATE_TOKEN }}
+        run: |
+          if [ -z "$RENOVATE_TOKEN" ]; then
+            echo "::error::The RENOVATE_TOKEN repository secret is missing: create a fine-grained token of the bot account (Contents, Pull requests, Issues and Workflows read and write, Dependabot alerts read) and store it as RENOVATE_TOKEN"
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+
+      - name: Restore Renovate's repository cache
+        id: cache-restore
+        if: inputs.repository_cache != 'disabled' && inputs.repository_cache != 'reset'
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ env.REPOSITORY_CACHE_DIRECTORY }}
+          key: renovate-cache-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            renovate-cache-
+
+      - name: Give the restored cache to Renovate's container user
+        if: steps.cache-restore.outputs.cache-matched-key != ''
+        run: sudo chown -R 12021:0 /tmp/renovate/
+
+      - name: Run Renovate
+        uses: renovatebot/github-action@0f8f1d776438c9c3eac685549bef128e74fc332d # v48.0.2
+        with:
+          # The -full image ships uv, Python and Node, so updating the lock
+          # files downloads no tool.
+          renovate-version: 45.24.7-full
+          token: ${{ secrets.RENOVATE_TOKEN }}
+        env:
+          RENOVATE_REPOSITORIES: ${{ github.repository }}
+          RENOVATE_ONBOARDING: "false"
+          RENOVATE_REQUIRE_CONFIG: required
+          RENOVATE_REPOSITORY_CACHE: ${{ inputs.repository_cache || 'enabled' }}
+
+      - name: Save Renovate's repository cache
+        if: inputs.repository_cache != 'disabled'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ env.REPOSITORY_CACHE_DIRECTORY }}
+          key: renovate-cache-${{ github.run_id }}-${{ github.run_attempt }}

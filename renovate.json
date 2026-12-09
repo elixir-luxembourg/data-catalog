@@ -1,0 +1,99 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Run by .github/workflows/renovate.yml. Security fixes at once, routine updates as one group on the first Monday of the month, each major in its own pull request; never automerged.",
+  "extends": ["config:recommended"],
+  "timezone": "Europe/Luxembourg",
+  "baseBranchPatterns": ["develop"],
+  "enabledManagers": [
+    "pep621",
+    "pre-commit",
+    "dockerfile",
+    "docker-compose",
+    "github-actions",
+    "npm",
+    "custom.regex"
+  ],
+  "ignorePaths": ["**/node_modules/**"],
+  "schedule": ["* * 1-7 * 1"],
+  "minimumReleaseAge": "3 days",
+  "prConcurrentLimit": 5,
+  "prHourlyLimit": 0,
+  "automerge": false,
+  "osvVulnerabilityAlerts": true,
+  "vulnerabilityAlerts": {
+    "labels": ["security"],
+    "schedule": [],
+    "minimumReleaseAge": null
+  },
+  "lockFileMaintenance": {
+    "enabled": true,
+    "schedule": ["* * 1-7 * 1"]
+  },
+  "pre-commit": {
+    "enabled": true
+  },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "The uv version pyproject.toml requires (CI's setup-uv installs it)",
+      "managerFilePatterns": ["/^pyproject\\.toml$/"],
+      "matchStrings": ["required-version = \"==(?<currentValue>[^\"]+)\""],
+      "depNameTemplate": "uv",
+      "datasourceTemplate": "pypi"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "One request a month for all minor and patch updates; each major gets its own",
+      "groupName": "all non-major dependencies",
+      "groupSlug": "all-minor-patch",
+      "matchPackageNames": ["*"],
+      "matchUpdateTypes": ["minor", "patch"]
+    },
+    {
+      "description": "Images pinned by digest, the digest moved with the tag",
+      "matchDatasources": ["docker"],
+      "pinDigests": true
+    },
+    {
+      "description": "uv moves everywhere at once: pyproject's required-version, the Dockerfile's UV_IMAGE and the uv-lock hook (an older uv rewrites the lock's revision)",
+      "groupName": "uv",
+      "groupSlug": "uv",
+      "matchPackageNames": ["uv", "ghcr.io/astral-sh/uv", "astral-sh/uv-pre-commit"]
+    },
+    {
+      "description": "Node.js moves at once in the Dockerfile's NODE_IMAGE and the workflows' setup-node",
+      "groupName": "Node.js",
+      "groupSlug": "nodejs",
+      "matchDepNames": ["node"]
+    },
+    {
+      "description": "Solr moves at once in CI's service and docker-compose.yml",
+      "groupName": "Solr",
+      "groupSlug": "solr",
+      "matchPackageNames": ["solr"],
+      "matchDatasources": ["docker"]
+    },
+    {
+      "description": "The Python image stays on the Python that pyproject.toml's requires-python allows",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["python"],
+      "allowedVersions": "<3.13"
+    },
+    {
+      "description": "The supported Python versions (requires-python) are a decision, not an update",
+      "matchDepTypes": ["requires-python"],
+      "enabled": false
+    },
+    {
+      "description": "The Renovate image of the workflow is given as a version, which the action takes without a digest",
+      "matchPackageNames": ["ghcr.io/renovatebot/renovate"],
+      "pinDigests": false
+    },
+    {
+      "description": "solrorm is pinned to the commit of a release tag and moved by hand (see pyproject.toml), not to the latest commit of its branch",
+      "matchDepNames": ["solrorm"],
+      "enabled": false
+    }
+  ]
+}
