@@ -1,0 +1,7 @@
+{#-
+    How one facet of the search page is rendered, unless a plugin provides
+    search_facet_<entity_name>_<field_name>.html or search_facet_<field_name>.html
+    (see render_all_facets in base_search.html). An empty template hides the facet.
+-#}
+{%- from '_search_facets.html' import render_facets, render_facets_range with context -%}
+{% if facet.range %}{{ render_facets_range(query, selected_sort, sort_order, facet, facets) }}{% else %}{{ render_facets(query, selected_sort, sort_order, facet, facets) }}{% endif %}

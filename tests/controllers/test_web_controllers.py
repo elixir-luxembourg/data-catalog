@@ -15,6 +15,7 @@
 #  along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 import base64
+import html
 import json
 import os
 import re
@@ -23,11 +24,14 @@ import tempfile
 from datetime import datetime
 from io import BytesIO
 from os import path
+from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
+from urllib.parse import quote, quote_plus
 
 import jinja2
 import requests_mock
-from flask import url_for
+from flask import render_template, url_for
+from solrorm import FacetRange, Range
 
 import datacatalog
 from datacatalog import app
@@ -62,6 +66,27 @@ REMS_ORGANIZATION_ID = getattr(
 )
 REMS_LICENSES = getattr(TestConfig, "REMS_LICENSES", [1, 2])
 REMS_VERIFY_SSL = False
+
+
+def facet_rows(fragment):
+    """
+    The facet rows of a piece of the search page: link, label, count and
+    whether the value is selected.
+    """
+    return [
+        (
+            html.unescape(re.sub(r"\s+", "", href)),
+            html.unescape(label),
+            int(count),
+            'data-lucide="check"' in box,
+        )
+        for href, box, label, count in re.findall(
+            r'<a href="([^"]*)"\s*class="group[^"]*">(.*?)'
+            r'title="([^"]*)">.*?tabular-nums[^>]*>(\d+)</span>',
+            fragment,
+            re.S,
+        )
+    ]
 
 
 class TestWebControllers(BaseTest):
@@ -277,6 +302,212 @@ class TestWebControllers(BaseTest):
             re.S,
         ).group(1)
         self.assertEqual("Plugin Consortium. Plugin cited dataset.", citation.strip())
+
+    def facet_sidebar(self, response):
+        """
+        The desktop copy of the search page's facets: headings and rows.
+        """
+        self.assert200(response)
+        page = response.data.decode("utf-8")
+        aside = re.search(r"<aside.*?</aside>", page, re.S).group(0)
+        desktop = aside.split('<div class="hidden lg:block">', 1)[1]
+        headings = re.findall(r"<h3[^>]*>\s*(.*?)\s*</h3>", desktop, re.S)
+        rows = facet_rows(desktop)
+        return desktop, headings, rows
+
+    def expected_facets(self, entity_name):
+        """
+        The facets of an unfiltered search page, from solr: label and
+        (value, count) pairs of each facet with a non-zero count.
+        """
+        entity_class = app.config["entities"][entity_name]
+        searcher = entity_class.query
+        facets = searcher.get_facets(app.config["FACETS_ORDER"][entity_name])
+        results = searcher.search(
+            "", rows=0, facets=facets.values(), fq=["type:" + entity_name]
+        )
+        expected = []
+        for facet in facets.values():
+            field = results.facets["facet_fields"][facet.field_name]
+            pairs = [
+                (field[i], field[i + 1])
+                for i in range(0, min(len(field), 20), 2)
+                if field[i + 1] != 0
+            ]
+            if pairs:
+                expected.append((facet.label, facet.field_name, pairs))
+        return expected
+
+    def test_entities_search_facets_unchanged_without_plugin_template(self):
+        for entity_name in ["dataset", "study", "project"]:
+            with self.subTest(entity_name=entity_name):
+                expected = self.expected_facets(entity_name)
+                self.assertTrue(expected)
+                with self.client as client:
+                    response = client.get(
+                        url_for("entities_search", entity_name=entity_name)
+                    )
+                _, headings, rows = self.facet_sidebar(response)
+                self.assertEqual([label for label, _, _ in expected], headings)
+                expected_rows = [
+                    (field_name, value, count)
+                    for _, field_name, pairs in expected
+                    for value, count in pairs
+                ]
+                self.assertEqual(len(expected_rows), len(rows))
+                for (field_name, value, count), row in zip(
+                    expected_rows, rows, strict=True
+                ):
+                    href, label, row_count, selected = row
+                    self.assertEqual(
+                        (value, count, False), (label, row_count, selected)
+                    )
+                    self.assertTrue(href.startswith(f"/{entity_name}s?"))
+                    self.assertTrue(
+                        href.endswith(f"&{field_name}={quote_plus(value)}")
+                        or href.endswith(f"&{field_name}={quote(value)}"),
+                        href,
+                    )
+
+    def test_entities_search_selected_facet_value(self):
+        _, field_name, pairs = self.expected_facets("dataset")[0]
+        value = pairs[0][0]
+        with self.client as client:
+            response = client.get(
+                url_for("entities_search", entity_name="dataset", **{field_name: value})
+            )
+        _, _, rows = self.facet_sidebar(response)
+        selected = [row for row in rows if row[3]]
+        self.assertEqual(1, len(selected))
+        href, label, _, _ = selected[0]
+        self.assertEqual(value, label)
+        # the link of a selected value removes it
+        self.assertNotIn(f"{field_name}=", href)
+        # every other row keeps the selected value in its link
+        for other_href, _, _, is_selected in rows:
+            if not is_selected:
+                self.assertIn(f"&{field_name}=", other_href)
+
+    def test_search_facet_default_renders_range_facet(self):
+        facet = FacetRange(
+            "fair_score_overall_pre", "FAIR score", Range(0, 100, 50, "after")
+        )
+        facet.set_values(["[50 TO 100]"])
+        results = SimpleNamespace(
+            facets={
+                "facet_ranges": {
+                    "fair_score_overall_pre": {"counts": ["0", 3, "50", 2], "after": 0}
+                }
+            }
+        )
+        with app.test_request_context("/datasets"):
+            fragment = render_template(
+                "search_facet_default.html",
+                facet=facet,
+                facets=[facet],
+                results=results,
+                query="",
+                selected_sort="dataset_title",
+                sort_order="asc",
+                no_default=[],
+                search_controller="entities_search",
+                entity_name="dataset",
+            )
+        self.assertIn("FAIR score", fragment)
+        rows = [
+            (label.split()[0], label.split()[-1], count, selected)
+            for _, label, count, selected in facet_rows(fragment)
+        ]
+        # one row per interval with a count or selected, none after the end
+        self.assertEqual(
+            [("0", "50", 3, False), ("50", "100", 2, True)],
+            rows,
+        )
+
+    def plugin_facet_templates(self, templates):
+        plugin_templates = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, plugin_templates)
+        for name, content in templates.items():
+            with open(path.join(plugin_templates, name), "w") as f:
+                f.write(content)
+        original_loader = app.jinja_loader
+        app.jinja_loader = jinja2.ChoiceLoader(
+            [jinja2.FileSystemLoader(plugin_templates), original_loader]
+        )
+        self.addCleanup(app.jinja_env.cache.clear)
+        self.addCleanup(setattr, app, "jinja_loader", original_loader)
+
+    def test_entities_search_facet_replaced_by_a_plugin(self):
+        expected = self.expected_facets("dataset")
+        label, field_name, _ = expected[0]
+        self.plugin_facet_templates(
+            {
+                f"search_facet_{field_name}.html": (
+                    "{% from '_search_facets.html' import facet_row, facet_group with context %}"
+                    "{% call facet_group(facet) %}"
+                    "{{ facet_row('/plugin', false, 'Plugin ' ~ entity_name ~ ' '"
+                    " ~ search_controller ~ ' ' ~ facets | length, 7) }}"
+                    "{% endcall %}"
+                ),
+            }
+        )
+        with self.client as client:
+            response = client.get(url_for("entities_search", entity_name="dataset"))
+        _, headings, rows = self.facet_sidebar(response)
+        self.assertEqual([facet_label for facet_label, _, _ in expected], headings)
+        plugin_rows = [row for row in rows if row[0] == "/plugin"]
+        self.assertEqual(
+            [
+                (
+                    "/plugin",
+                    f"Plugin dataset entities_search {len(app.config['FACETS_ORDER']['dataset'])}",
+                    7,
+                    False,
+                )
+            ],
+            plugin_rows,
+        )
+        self.assertFalse(
+            [row for row in rows if f"&{field_name}=" in row[0]],
+        )
+
+    def test_entities_search_entity_specific_facet_template_wins(self):
+        _, field_name, _ = self.expected_facets("dataset")[0]
+        self.plugin_facet_templates(
+            {
+                f"search_facet_{field_name}.html": "<p>any entity</p>",
+                f"search_facet_dataset_{field_name}.html": "<p>dataset only</p>",
+            }
+        )
+        with self.client as client:
+            response = client.get(url_for("entities_search", entity_name="dataset"))
+        desktop, _, _ = self.facet_sidebar(response)
+        self.assertIn("<p>dataset only</p>", desktop)
+        self.assertNotIn("any entity", desktop)
+
+    def test_entities_search_facet_hidden_by_an_empty_plugin_template(self):
+        expected = self.expected_facets("dataset")
+        label, field_name, _ = expected[0]
+        self.plugin_facet_templates({f"search_facet_{field_name}.html": "\n  \n"})
+        with self.client as client:
+            response = client.get(url_for("entities_search", entity_name="dataset"))
+        _, headings, rows = self.facet_sidebar(response)
+        self.assertEqual([facet_label for facet_label, _, _ in expected[1:]], headings)
+        self.assertFalse([row for row in rows if f"&{field_name}=" in row[0]])
+        self.assertTrue(rows)
+
+    def test_entities_search_all_facets_hidden(self):
+        self.plugin_facet_templates(
+            {
+                f"search_facet_{field_name}.html": ""
+                for field_name, _ in app.config["FACETS_ORDER"]["dataset"]
+            }
+        )
+        with self.client as client:
+            response = client.get(url_for("entities_search", entity_name="dataset"))
+        desktop, headings, rows = self.facet_sidebar(response)
+        self.assertEqual(([], []), (headings, rows))
+        self.assertIn("No filters for this query.", desktop)
 
     def test_entity_details_citation_without_use_conditions_has_no_link(self):
         dataset = Dataset(title="Dataset without conditions", entity_id="no-conditions")
